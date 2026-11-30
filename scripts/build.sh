@@ -21,6 +21,7 @@ echo "built build/pack/"; ls -la build/pack/
 rm -rf dist/moonds800
 mkdir -p dist/moonds800
 cp build/pack/* dist/moonds800/
+[ -f src/help.json ] && cp src/help.json dist/moonds800/help.json
 (cd dist && tar -czvf moonds800-module.tar.gz moonds800/)
 
 TARBALL="build/moonds800-module.tar.gz"

@@ -1,0 +1,115 @@
+{
+  "title": "MOON DS800",
+  "children": [
+    {
+      "title": "Overview",
+      "lines": [
+        "Four voices, five",
+        "sound sources each.",
+        "",
+        "Two oscillators, each",
+        "with a triangle wave-",
+        "folder and a symmetry",
+        "control. Fold adds",
+        "harmonics; a filter can",
+        "only take them away.",
+        "",
+        "Plus a ring modulator,",
+        "a sub oscillator an",
+        "octave below osc 1, and",
+        "noise."
+      ]
+    },
+    {
+      "title": "Playing",
+      "lines": [
+        "Root page knobs: the",
+        "main levels, cutoff and",
+        "the fold amounts.",
+        "",
+        "Leaning into a pad",
+        "opens that note's filter",
+        "and leaves the others",
+        "untouched. Pressure is",
+        "per key, not per patch.",
+        "",
+        "Ten pages, 60",
+        "parameters. Page",
+        "buttons step through",
+        "them."
+      ]
+    },
+    {
+      "title": "Pages",
+      "children": [
+        {
+          "title": "Oscillators",
+          "lines": [
+            "Wave shape, octave",
+            "and level for osc 1",
+            "and osc 2, plus each",
+            "one's fold and",
+            "symmetry."
+          ]
+        },
+        {
+          "title": "Filter",
+          "lines": [
+            "One resonant lowpass",
+            "ladder filter with its",
+            "own contour and key",
+            "tracking.",
+            "",
+            "There is no highpass",
+            "and no filter mode",
+            "switch."
+          ]
+        },
+        {
+          "title": "Modulation",
+          "lines": [
+            "Six slots, any source",
+            "to any destination.",
+            "",
+            "Sources: two LFOs, a",
+            "sample and hold on a",
+            "0.2-100 Hz clock, both",
+            "envelopes, osc 2 at",
+            "audio rate, noise, key",
+            "position and pressure.",
+            "",
+            "Destinations include",
+            "cutoff, resonance,",
+            "pitch, pulse width,",
+            "level, pan, fold,",
+            "symmetry and ring",
+            "depth."
+          ]
+        },
+        {
+          "title": "Noise",
+          "lines": [
+            "Low, Pink or White."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Notes",
+      "lines": [
+        "No arpeggiator and no",
+        "internal sequencer.",
+        "Play it from the pads",
+        "or from Move's own",
+        "sequencer.",
+        "",
+        "The fold controls are",
+        "sound sources, not",
+        "filter settings -- a",
+        "filter cannot bring",
+        "back harmonics the",
+        "folder removed."
+      ]
+    }
+  ]
+}

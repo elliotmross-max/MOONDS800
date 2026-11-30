@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build module
+        run: bash scripts/build.sh
+
+      - name: Verify package
+        run: |
+          TARBALL="build/moonds800-module.tar.gz"
+          test -f "$TARBALL" || { echo "no tarball produced"; exit 1; }
+          tar -tzf "$TARBALL"
+          for f in module.json dsp.so help.json; do
+            tar -tzf "$TARBALL" | grep -qx "moonds800/$f" \
+              || { echo "missing moonds800/$f"; exit 1; }
+          done
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            build/moonds800-module.tar.gz \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "MOON DS800 ${GITHUB_REF_NAME}"
+
+      - name: Update release.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          git fetch origin main
+          git checkout -f main
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          cat > release.json << JSONEOF
+          {
+            "version": "${VERSION}",
+            "download_url": "[github.com](https://github.com/${{) github.repository }}/releases/download/${GITHUB_REF_NAME}/moonds800-module.tar.gz"
+          }
+          JSONEOF
+          git add release.json
+          git commit -m "chore: update release.json for ${GITHUB_REF_NAME}" || echo "no changes"
+          git push origin main
