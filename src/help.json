@@ -23,9 +23,11 @@
     {
       "title": "Playing",
       "lines": [
-        "Root page knobs: the",
-        "main levels, cutoff and",
-        "the fold amounts.",
+        "Knobs turn the",
+        "parameters on the page",
+        "you are on. Page",
+        "buttons step through",
+        "the ten pages.",
         "",
         "Leaning into a pad",
         "opens that note's filter",
@@ -33,10 +35,9 @@
         "untouched. Pressure is",
         "per key, not per patch.",
         "",
-        "Ten pages, 60",
-        "parameters. Page",
-        "buttons step through",
-        "them."
+        "Sixty parameters in",
+        "total, six of them",
+        "modulation slots."
       ]
     },
     {
