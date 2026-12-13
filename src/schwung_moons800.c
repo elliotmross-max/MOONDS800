@@ -82,7 +82,7 @@ _Static_assert(offsetof(plugin_api_v2_t, render_block) >
                "plugin_api_v2_t: render_block must follow get_error");
 #endif
 
-#define DS800_VERSION "0.1.0"
+#define DS800_VERSION "0.1.3"
 
 /* The base-value table's capacity. Every writable parameter plus the
  * read-only status keys, with headroom. */
@@ -318,6 +318,103 @@ static void on_midi(void *instance, const uint8_t *msg, int len, int source)
         for (int n = 0; n < 128; n++) ds800_note_off(&inst->engine, n);
         /* A controller that has gone quiet must not leave pressure set. */
         ds800_set_pressure(&inst->engine, 0.0f);
+
+    } else if (status == 0xA0 && len >= 3) {
+        /* Move's pads: msg[1] = note, msg[2] = that key's pressure. */
+        ds800_set_note_pressure(&inst->engine, msg[1], (float)msg[2] / 127.0f);
+
+    } else if (status == 0xD0) {
+        /* Channel pressure, USB controllers only. */
+        ds800_set_pressure(&inst->engine, (float)msg[1] / 127.0f);
+    }
+}
+
+/* --- persistent state ----------------------------------------------------
+ * Every writable parameter. get_param("state") emits these as JSON and
+ * set_param("state", json) reads them back. One table drives both. */
+static const char *const DS800_STATE_KEYS[] = {
+    "filter_cutoff","filter_resonance","osc1_lvl","osc2_lvl","noise_lvl",
+    "sub_lvl","volume","play_mode","wave1","pw1","fold1","oct1","wave2",
+    "pw2","fold2","oct2","filter_contour","key_track","fenv_attack",
+    "fenv_decay","fenv_sustain","fenv_release","env_attack","env_decay",
+    "env_sustain","env_release","vel_env","lfo1_rate","lfo1_shape",
+    "lfo2_rate","lfo2_shape","lfo_sync","sh_rate","sh_input","sh_slew",
+    "noise_colour","sh_env","sh_amt",
+    "mod1_src","mod1_dst","mod1_depth","mod2_src","mod2_dst","mod2_depth",
+    "mod3_src","mod3_dst","mod3_depth","mod4_src","mod4_dst","mod4_depth",
+    "mod5_src","mod5_dst","mod5_depth","mod6_src","mod6_dst","mod6_depth",
+    NULL
+};
+
+static int ds800_key_persistent(const char *key)
+{
+    for (int i = 0; DS800_STATE_KEYS[i]; i++)
+        if (!strcmp(key, DS800_STATE_KEYS[i])) return 1;
+    return 0;
+}
+
+/* Unknown keys must answer -1, not "0.0000". */
+static int ds800_key_known(const ds800_instance_t *inst, const char *key)
+{
+    float tmp;
+    if (ds800_key_persistent(key)) return 1;
+    if (!strcmp(key, "ready") || !strcmp(key, "voices") ||
+        !strcmp(key, "env_stage") || !strcmp(key, "sh_value") ||
+        !strcmp(key, "clock_state")) return 1;
+    return base_load(inst, key, &tmp);
+}
+
+static void ds800_apply_param(ds800_instance_t *inst, const char *key, float v)
+{
+    (void)ds800_set_param(&inst->engine, key, v);
+    base_store(inst, key, v);
+}
+
+/* Writes {"key":value,...} into buf. Returns length, or -1 if it won't fit. */
+static int ds800_state_write(ds800_instance_t *inst, char *buf, int buf_len)
+{
+    int pos = 0;
+    if (buf_len < 3) return -1;
+    buf[pos++] = '{';
+    for (int i = 0; DS800_STATE_KEYS[i]; i++) {
+        const char *k = DS800_STATE_KEYS[i];
+        float v;
+        int n;
+        if (!base_load(inst, k, &v)) v = ds800_get_param(&inst->engine, k);
+        if (ds800_is_int_key(k))
+            n = snprintf(buf + pos, (size_t)(buf_len - pos), "%s\"%s\":%d",
+                         i ? "," : "", k, (int)(v < 0 ? v - 0.5f : v + 0.5f));
+        else
+            n = snprintf(buf + pos, (size_t)(buf_len - pos), "%s\"%s\":%.4f",
+                         i ? "," : "", k, (double)v);
+        if (n < 0 || n >= buf_len - pos - 1) return -1;
+        pos += n;
+    }
+    buf[pos++] = '}';
+    buf[pos] = '\0';
+    return pos;
+}
+
+/* Reads the same flat JSON back. No allocation, no libc calls beyond strtof. */
+static void ds800_state_read(ds800_instance_t *inst, const char *json)
+{
+    const char *p = json;
+    while ((p = strchr(p, '"')) != NULL) {
+        char key[24];
+        int k = 0;
+        p++;
+        while (*p && *p != '"' && k < (int)sizeof(key) - 1) key[k++] = *p++;
+        key[k] = '\0';
+        if (*p != '"') break;
+        p++;
+        while (*p == ' ') p++;
+        if (*p != ':') continue;
+        p++;
+        char *end;
+        float v = strtof(p, &end);
+        if (end == p) continue;
+        p = end;
+        if (ds800_key_persistent(key)) ds800_apply_param(inst, key, v);
     }
 }
 
@@ -327,6 +424,8 @@ static void set_param(void *instance, const char *key, const char *val)
 {
     ds800_instance_t *inst = (ds800_instance_t *)instance;
     if (!inst || !key || !val) return;
+
+    if (!strcmp(key, "state")) { ds800_state_read(inst, val); return; }
 
     /* read-only */
     if (!strcmp(key, "ready") || !strcmp(key, "voices") || !strcmp(key, "env_stage"))
@@ -384,6 +483,9 @@ static int get_param(void *instance, const char *key, char *buf, int buf_len)
     }
 
     if (!inst) { buf[0] = '\0'; return 0; }
+
+    if (!strcmp(key, "state")) return ds800_state_write(inst, buf, buf_len);
+    if (!ds800_key_known(inst, key)) return -1;
 
     /* THE BASE, NOT THE ENGINE'S VALUE.
      *

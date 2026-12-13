@@ -47,7 +47,7 @@ jobs:
           cat > release.json << JSONEOF
           {
             "version": "${VERSION}",
-            "download_url": "[github.com](https://github.com/${{) github.repository }}/releases/download/${GITHUB_REF_NAME}/moonds800-module.tar.gz"
+            "download_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/moonds800-module.tar.gz"
           }
           JSONEOF
           git add release.json
