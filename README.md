@@ -25,8 +25,8 @@ Four voices, each with five sound sources and its own filter:
 control. Fold adds harmonics; a filter can only take them away. That is the
 whole reason the folder is a sound source rather than another filter setting.
 
-**A ring modulator**, a **sub oscillator** an octave below osc 1, and
-**noise** with Low, Pink and White settings.
+**A sub oscillator** an octave below osc 1, and **noise** with Low, Pink
+and White settings.
 
 **One resonant lowpass ladder filter** per voice, with its own contour and key
 tracking. There is no highpass and no filter mode switch.
