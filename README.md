@@ -38,8 +38,8 @@ your fingers, note by note.
 **Six modulation slots**, any source to any destination: two free-running LFOs,
 a stepped sample and hold on its own 0.2–100 Hz clock, both envelopes, osc 2 at
 audio rate, the noise source, key position, and per-key pressure. Destinations
-include cutoff, resonance, pitch, pulse width, level, pan, fold, symmetry and
-ring depth.
+include cutoff, resonance, pitch, pulse width, fold and VCA. Pan, Symmetry and
+Ring appear in the menus but nothing reads them yet.
 
 ## Installing on Move
 
