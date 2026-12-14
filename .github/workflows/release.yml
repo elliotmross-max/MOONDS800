@@ -15,6 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Warm up Docker
+        run: docker info > /dev/null && docker version
+
       - name: Build module
         run: bash scripts/build.sh
 
