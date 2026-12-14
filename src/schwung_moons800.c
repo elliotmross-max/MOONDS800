@@ -82,7 +82,7 @@ _Static_assert(offsetof(plugin_api_v2_t, render_block) >
                "plugin_api_v2_t: render_block must follow get_error");
 #endif
 
-#define DS800_VERSION "0.1.6"
+#define DS800_VERSION "0.1.7"
 
 /* The base-value table's capacity. Every writable parameter plus the
  * read-only status keys, with headroom. */
