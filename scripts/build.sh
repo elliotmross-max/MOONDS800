@@ -10,7 +10,7 @@ docker run --rm -v "$PWD":/w -w /w "$IMAGE" bash -lc '
   set -euo pipefail
   mkdir -p build/pack
   '"$CROSS"'gcc -O2 -Wall -Wextra -fPIC -shared -I vendor/schwung \
-      -o build/pack/dsp.so src/schwung_moons800.c src/moons800.c src/ds800_lfo.c src/ds800_sh.c src/ds800_mod.c -lm -lpthread
+      -o build/pack/dsp.so src/schwung_moons800.c src/moons800.c src/ds800_lfo.c src/ds800_sh.c src/ds800_mod.c -lm
   '"$CROSS"'strip --strip-unneeded build/pack/dsp.so
   cp module.json build/pack/
 '

@@ -31,8 +31,8 @@ whole reason the folder is a sound source rather than another filter setting.
 **One resonant lowpass ladder filter** per voice, with its own contour and key
 tracking. There is no highpass and no filter mode switch.
 
-**Each key responds to pressure on its own.** Leaning into one pad opens that
-note's filter and leaves the others untouched — the filter movement follows
+**Each key responds to pressure on its own.** Patch Pressure to the cutoff and
+leaning into one pad opens that note's filter and leaves the others untouched — the filter movement follows
 your fingers, note by note.
 
 **Six modulation slots**, any source to any destination: two free-running LFOs,
@@ -59,8 +59,9 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
 ## First five minutes
 
 1. Play a few pads. Four notes at once is normal.
-2. Turn up **Pressure to Cutoff**, then hold two pads at different pressures.
-   Each note should brighten independently. This is the instrument's centre.
+2. Lower **Cutoff**, set a matrix slot's source to **Pressure** and its
+   destination to **LP Cutoff**, and turn its depth up. Hold two pads at different
+   pressures: each note brightens independently. This is the instrument's centre.
 3. Turn **Fold** up on either oscillator. At 0 the wave is clean; past halfway
    it becomes a ragged harmonic cluster.
 4. Set a matrix slot's source to **S&H** and its destination to **Fold**. The

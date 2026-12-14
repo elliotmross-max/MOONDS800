@@ -225,6 +225,11 @@ typedef struct {
      * 4-pole, borrowed from charlesvestal/schwung-moog. */
     ds800_ladder_t lp;
 
+    /* --- aftertouch: this key's pressure, 0..1, and its smoothed value.
+     * MIDI sends steps; the matrix must not hear them. */
+    double  pressure;
+    double  pressure_smooth;
+
     /* --- envelopes: one per voice, not one per instrument ------------ */
     ds800_env_t env_amp;
     ds800_env_t env_filt;
@@ -301,6 +306,7 @@ typedef struct {
     /* --- aftertouch, channel-wide. On Move the pads send per note; this
      * is the USB-controller path, and it applies to every voice. ------- */
     float   pressure;
+    double  pressure_coeff;      /* one-pole smoothing, per sample      */
 
     /* --- Stage 2: modulation parameters ------------------------------- */
     float   lfo1_rate;           /* 0..1 -> the Hz table, interpolated   */
