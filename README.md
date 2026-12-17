@@ -6,6 +6,9 @@ A four-voice analogue polysynth for Ableton Move, as a
 **Status: working.** Builds for the Move, installs from the module tarball, and
 plays on hardware. Ten pages, 60 parameters.
 
+**The manual: [PDF](docs/MOONDS800-manual.pdf)** — what the instrument is, the
+pages, the six-slot matrix, and five minutes to get started.
+
 ---
 
 ## What it is
@@ -110,6 +113,8 @@ src/test_params.c               the parameter tests
 module.json                     the manifest
 scripts/{build,install,test}.sh build, deploy, verify
 vendor/schwung/plugin_api_v1.h  Schwung's header, vendored
+docs/MOONDS800-manual.pdf       the manual
+tools/build_manual.py           rebuilds the manual
 ```
 
 ## Build and test
