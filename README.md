@@ -19,12 +19,11 @@ Four voices, each with five sound sources and its own filter:
   ┌── osc 1 ──► wavefolder ──┐
   │                          ├──► mixer ──► ladder filter ──► VCA ──► out
   └── osc 2 ──► wavefolder ──┘        ▲
-          ring modulator ─────────────┤
           sub oscillator ─────────────┤
           noise ──────────────────────┘
 ```
 
-**Two oscillators**, each with a **triangle wavefolder** and a **symmetry**
+**Two oscillators**, each with a **triangle wavefolder** and a **wavefolder**
 control. Fold adds harmonics; a filter can only take them away. That is the
 whole reason the folder is a sound source rather than another filter setting.
 
@@ -41,8 +40,7 @@ your fingers, note by note.
 **Six modulation slots**, any source to any destination: two free-running LFOs,
 a stepped sample and hold on its own 0.2–100 Hz clock, both envelopes, osc 2 at
 audio rate, the noise source, key position, and per-key pressure. Destinations
-include cutoff, resonance, pitch, pulse width, fold and VCA. Pan, Symmetry and
-Ring appear in the menus but nothing reads them yet.
+include cutoff, resonance, pitch, pulse width, fold and VCA.
 
 ## Installing on Move
 
@@ -100,7 +98,7 @@ showing a number.
 ## Files
 
 ```
-src/moons800.c                  the engine: oscillators, folders, ring, filter
+src/moons800.c                  the engine: oscillators, folders, filter
 src/moons800.h                  engine types, ladder coefficients, voice structs
 src/ds800_lfo.c / .h            the two LFOs
 src/ds800_sh.c / .h             sample and hold and its clock
