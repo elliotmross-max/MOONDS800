@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOON DS800 — Instrument No. 2</title>
+<meta name="description" content="A four-voice analogue polysynth with per-key pressure, as a Schwung sound generator for Ableton Move. Instrument No. 2 of the Moongriffin catalogue.">
+<link rel="icon" href="img/icon-panel.png">
+<style>
+  :root {
+    --void:   #05070b;
+    --slate:  #0a0e14;
+    --stone:  #12171f;
+    --lamp:   #d9b23a;
+    --glow:   #7cc9ff;
+    --ink:    #e9e6dd;
+    --grey:   #8a8794;
+    --rule:   #1f2530;
+    --serif:  'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans:   -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --mono:   ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  .plinth { position: relative; min-height: 92vh; display: flex; align-items: flex-end; background: url('img/alien.png') center 30% / cover no-repeat, var(--void); border-bottom: 1px solid var(--rule); }
+  .plinth::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5,7,11,.90) 0%, rgba(5,7,11,.28) 40%, rgba(5,7,11,.98) 100%); }
+  .plinth-inner { position: relative; z-index: 2; padding: 0 28px 72px; width: 100%; max-width: 1080px; margin: 0 auto; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--glow); display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .eyebrow::after { content: ''; height: 1px; flex: 1; background: linear-gradient(to right, var(--glow), transparent); }
+  h1.wordmark { font-family: var(--serif); font-weight: 400; margin: 0; font-size: clamp(46px, 11vw, 124px); line-height: .88; color: #f4efe0; text-shadow: 0 0 60px rgba(217,178,58,.20); }
+  .subtitle { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 2.4vw, 24px); color: var(--lamp); margin: 22px 0 0; max-width: 32ch; }
+  .plinth-meta { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 40px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
+  .plinth-meta b { color: var(--ink); font-weight: 500; }
+
+  .marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
+  .marks a { display: block; background: var(--void); padding: 26px 8px; text-align: center; text-decoration: none; transition: background .25s ease; }
+  .marks a:hover { background: var(--stone); }
+  .marks img { width: 52px; height: 52px; object-fit: contain; filter: invert(1) sepia(.4) saturate(3.4) hue-rotate(184deg); opacity: .8; }
+  .marks span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); margin-top: 14px; }
+
+  .contents { padding: 64px 0 40px; border-bottom: 1px solid var(--rule); }
+  .contents h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); font-weight: 400; margin: 0 0 26px; }
+  .contents ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+  .contents li { counter-increment: c; border-top: 1px solid var(--rule); }
+  .contents a { display: flex; align-items: baseline; gap: 20px; padding: 15px 0; color: var(--ink); text-decoration: none; }
+  .contents a:hover .t { color: var(--lamp); }
+  .contents a::before { content: counter(c, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--lamp); min-width: 26px; }
+  .contents .t { font-family: var(--serif); font-size: 21px; }
+  .contents .dots { flex: 1; border-bottom: 1px dotted var(--rule); transform: translateY(-4px); }
+  .contents .pg { font-family: var(--mono); font-size: 11px; color: var(--grey); }
+
+  section.entry { padding: 76px 0; border-bottom: 1px solid var(--rule); }
+  section.entry:nth-of-type(even) { background: var(--slate); }
+  .entry-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+  .model { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--glow); }
+  h2.entry-title { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0; color: #f4efe0; }
+  .entry-claim { font-family: var(--serif); font-style: italic; color: var(--lamp); font-size: 19px; margin: 6px 0 30px; }
+  .plate { display: grid; grid-template-columns: 1.1fr 1fr; gap: 46px; align-items: start; }
+  @media (max-width: 780px) { .plate { grid-template-columns: 1fr; gap: 30px; } }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; background: #fff; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 18px; filter: contrast(1.05); }
+  figcaption { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin-top: 14px; display: flex; gap: 14px; }
+  figcaption b { color: var(--lamp); font-weight: 500; }
+  figcaption .n { margin-left: auto; }
+  p { margin: 0 0 18px; }
+  .spec { border-top: 1px solid var(--rule); margin-top: 26px; }
+  .spec div { display: flex; gap: 20px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .spec dt { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); min-width: 132px; }
+  .spec dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  .data { padding: 80px 0; background: var(--stone); }
+  .data h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 10px; color: #f4efe0; }
+  .data .lede { color: var(--grey); max-width: 62ch; margin-bottom: 34px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  caption { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--lamp); padding: 30px 0 12px; }
+  th, td { text-align: left; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--grey); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 10.5px; }
+  td.k { color: var(--glow); white-space: nowrap; }
+  td.v { color: var(--ink); }
+
+  .manual { padding: 80px 0; text-align: center; }
+  .manual h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 12px; color: #f4efe0; }
+  .manual p { color: var(--grey); max-width: 56ch; margin: 0 auto 30px; }
+  .cta { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn { font-family: var(--mono); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--void); background: var(--lamp); padding: 15px 26px; text-decoration: none; border: 1px solid var(--lamp); }
+  .btn.ghost { background: transparent; color: var(--lamp); }
+  .btn:hover { background: var(--glow); border-color: var(--glow); color: var(--void); }
+
+  footer { padding: 56px 0 76px; border-top: 1px solid var(--rule); color: var(--grey); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
+  footer .banner { width: 100%; height: auto; border: 1px solid var(--rule); margin-bottom: 34px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<header class="plinth">
+  <div class="plinth-inner">
+    <div class="eyebrow">Instrument No. 2 &nbsp;·&nbsp; Four voices, five sources each</div>
+    <h1 class="wordmark">MOON DS800</h1>
+    <p class="subtitle">A four-voice analogue polysynth. Every key carries its own pressure, and its own filter movement.</p>
+    <div class="plinth-meta">
+      <span>Voices <b>4</b></span>
+      <span>Parameters <b>60</b></span>
+      <span>Slot <b>Sound Generator</b></span>
+      <span>Version <b>0.1.7</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="marks">
+  <a href="#instrument"><img src="img/icons.png" alt=""><span>I · The voice</span></a>
+  <a href="#fold"><img src="img/alien.png" alt=""><span>II · The fold</span></a>
+  <a href="#pages"><img src="img/icon-panel.png" alt=""><span>III · The pages</span></a>
+  <a href="#data"><img src="img/collage.png" alt=""><span>IV · Data</span></a>
+</nav>
+
+<div class="wrap">
+  <section class="contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#instrument"><span class="t">The voice</span><span class="dots"></span><span class="pg">p. 01</span></a></li>
+      <li><a href="#fold"><span class="t">The fold &mdash; a source, not a filter</span><span class="dots"></span><span class="pg">p. 02</span></a></li>
+      <li><a href="#pages"><span class="t">The pages &mdash; ten of them</span><span class="dots"></span><span class="pg">p. 03</span></a></li>
+      <li><a href="#matrix"><span class="t">The matrix &mdash; six slots</span><span class="dots"></span><span class="pg">p. 04</span></a></li>
+      <li><a href="#data"><span class="t">Specification</span><span class="dots"></span><span class="pg">p. 05</span></a></li>
+      <li><a href="#rigging"><span class="t">Rigging</span><span class="dots"></span><span class="pg">p. 06</span></a></li>
+    </ol>
+  </section>
+
+  <section class="entry" id="instrument">
+    <div class="entry-head"><span class="model">DS8-01</span><h2 class="entry-title">The voice</h2></div>
+    <p class="entry-claim">Lean into one pad. That note brightens, and the others do not.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/alien.png" alt="Alien audio apparatus: a tube rack, a console, a coil.">
+        <figcaption><b>Plate I</b> The voice, four of them<span class="n">fig. 1</span></figcaption>
+      </figure>
+      <div>
+        <p>Four voices, each with five sound sources and its own filter. Two oscillators with triangle wavefolders, a sub an octave below osc 1, and noise with Low, Pink and White settings.</p>
+        <p>One resonant lowpass ladder filter per voice, with its own contour and key tracking. There is no highpass and no filter mode switch, because the fold already supplies the harmonics a mode would take away.</p>
+        <p>Each key responds to pressure on its own. The filter movement follows your fingers, note by note &mdash; that is the centre of the instrument.</p>
+        <dl class="spec">
+          <div><dt>Voices</dt><dd>4, polyphonic</dd></div>
+          <div><dt>Oscillators</dt><dd>2 + sub + noise</dd></div>
+          <div><dt>Filter</dt><dd>ladder LP, per voice</dd></div>
+          <div><dt>Matrix</dt><dd>6 slots</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" id="fold">
+    <div class="entry-head"><span class="model">DS8-02</span><h2 class="entry-title">The fold</h2></div>
+    <p class="entry-claim">Fold adds harmonics. A filter can only take them away.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/alien.png" alt="Alien audio apparatus, the console row.">
+        <figcaption><b>Plate II</b> Wavefolder and console<span class="n">fig. 2</span></figcaption>
+      </figure>
+      <div>
+        <p>Each oscillator has a <b>triangle wavefolder</b> and a <b>fold</b> control. At zero the wave is clean; past halfway it becomes a ragged harmonic cluster.</p>
+        <p>That is the whole reason the folder is a sound source rather than another filter setting. Nothing downstream can put back what a filter removed, so the harmonics are made before the filter sees them.</p>
+        <dl class="spec">
+          <div><dt>Fold</dt><dd>0 &hellip; 1, per osc</dd></div>
+          <div><dt>Noise</dt><dd>Low · Pink · White</dd></div>
+          <div><dt>Play mode</dt><dd>Mono last-note · Poly</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" id="pages">
+    <div class="entry-head"><span class="model">DS8-03</span><h2 class="entry-title">The pages</h2></div>
+    <p class="entry-claim">A page holds at most eight knobs. That is the host grid, not the instrument.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/icon-panel.png" alt="The Occult Icon Panel with its four symbol plates.">
+        <figcaption><b>Plate III</b> The panel and its marks<span class="n">fig. 3</span></figcaption>
+      </figure>
+      <div>
+        <table>
+          <caption>Ten pages</caption>
+          <tr><th>Page</th><th>Knobs</th></tr>
+          <tr><td class="k">Root</td><td class="v">LP Cutoff · Resonance · Osc 1 · Osc 2 · Noise · Sub · Volume · Mono/Poly</td></tr>
+          <tr><td class="k">Osc 1</td><td class="v">Wave · PW · Fold · Octave</td></tr>
+          <tr><td class="k">Osc 2</td><td class="v">Wave · PW · Fold · Octave</td></tr>
+          <tr><td class="k">Filter</td><td class="v">Env Amount · Keytrack · Filter Attack · Decay · Sustain · Release</td></tr>
+          <tr><td class="k">Amp Env</td><td class="v">Attack · Decay · Sustain · Release · Velocity</td></tr>
+          <tr><td class="k">LFO</td><td class="v">LFO1 Rate · LFO1 Wave · LFO2 Rate · LFO2 Wave · Sync</td></tr>
+          <tr><td class="k">S&amp;H</td><td class="v">Rate · Source · Slew · Noise · Clock Env · Amount</td></tr>
+          <tr><td class="k">Mod 1&ndash;6</td><td class="v">Source, Destination, Depth &mdash; three pages of two slots</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" id="matrix">
+    <div class="entry-head"><span class="model">DS8-04</span><h2 class="entry-title">The matrix</h2></div>
+    <p class="entry-claim">Three source slots, six destinations. Any source reaches any destination.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/collage.png" alt="Moongriffin — cosmic Egypt and Jamaica.">
+        <figcaption><b>Plate IV</b> The house mark<span class="n">fig. 4</span></figcaption>
+      </figure>
+      <div>
+        <p>Six slots. Slots 1, 3 and 5 carry a source; slots 2, 4 and 6 inherit it and add their own destination and depth, so one modulator reaches two places at once.</p>
+        <p>Sources are two free-running LFOs, a stepped sample and hold on its own 0.2&ndash;100 Hz clock, both envelopes, osc 2 at audio rate, the noise source, key position, and per-key pressure.</p>
+        <dl class="spec">
+          <div><dt>Slots</dt><dd>6 &mdash; three sources</dd></div>
+          <div><dt>Destinations</dt><dd>cutoff · reso · pitch · PW · fold · VCA</dd></div>
+          <div><dt>S&amp;H clock</dt><dd>0.2 &hellip; 100 Hz</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="data" id="data">
+    <div class="wrap">
+      <h2>Specification</h2>
+      <p class="lede">Continuous controls use a fine encoder step. Discrete controls are enums, so the display names what you picked rather than showing a number.</p>
+      <table>
+        <caption>Deck A &mdash; Sources</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">filter_cutoff</td><td class="v">LP Cutoff</td><td class="v">continuous</td></tr>
+        <tr><td class="k">filter_resonance</td><td class="v">Resonance</td><td class="v">continuous</td></tr>
+        <tr><td class="k">osc2_lvl</td><td class="v">Osc 2 Level</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">noise_lvl</td><td class="v">Noise Level</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">volume</td><td class="v">Volume</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">play_mode</td><td class="v">Mono/Poly</td><td class="v">Mono · Poly</td></tr>
+        <tr><td class="k">pw1 / pw2</td><td class="v">PW 1 / PW 2</td><td class="v">continuous</td></tr>
+        <tr><td class="k">oct1 / fold2</td><td class="v">Oct 1 / Fold 2</td><td class="v">stepped · continuous</td></tr>
+        <tr><td class="k">key_track</td><td class="v">Keytrack</td><td class="v">0 &hellip; 1</td></tr>
+      </table>
+      <table>
+        <caption>Deck B &mdash; Contours and modulation</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">fenv_attack / fenv_sustain</td><td class="v">Filter Attack / Sustain</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">env_attack &hellip; env_release</td><td class="v">ADSR</td><td class="v">0 &hellip; 1 each</td></tr>
+        <tr><td class="k">vel_env</td><td class="v">Velocity</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">lfo1_shape / lfo2_shape</td><td class="v">LFO Wave</td><td class="v">stepped selectors</td></tr>
+        <tr><td class="k">lfo2_rate</td><td class="v">LFO2 Rate</td><td class="v">continuous</td></tr>
+        <tr><td class="k">lfo_sync</td><td class="v">Sync</td><td class="v">enum</td></tr>
+        <tr><td class="k">sh_rate &hellip; sh_amt</td><td class="v">S&amp;H</td><td class="v">Rate · Source · Slew · Noise · Amount</td></tr>
+        <tr><td class="k">mod1 &hellip; mod6</td><td class="v">Matrix</td><td class="v">Src · Dst · Dep</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="manual" id="rigging">
+    <div class="wrap">
+      <h2>Rigging</h2>
+      <p>The package is flat &mdash; <span style="font-family:var(--mono)">dsp.so</span>, <span style="font-family:var(--mono)">module.json</span> and <span style="font-family:var(--mono)">help.json</span> sit at the tarball root and extract straight into the module folder. Nested one level deeper, the module never loads.</p>
+      <div class="cta">
+        <a class="btn" href="MOONDS800-manual.pdf">The manual</a>
+        <a class="btn ghost" href="https://github.com/elliotmross-max/MOONDS800">Source</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <img class="banner" src="img/collage.png" alt="Moongriffin — cosmic Egypt and Jamaica.">
+    <div class="row">
+      <span>Moongriffin &nbsp;·&nbsp; Instrument No. 2 &nbsp;·&nbsp; MOON DS800 v0.1.7</span>
+      <span>MIT &nbsp;·&nbsp; Schwung sound generator for Ableton Move</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
