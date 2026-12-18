@@ -2,7 +2,7 @@
  *
  * WRITTEN WHOLE, and GENERATED. Rebuild with scratch/gen_all_meta.py.
  *
- * THE DESTINATION LIST IS ELEVEN. The engine gained Fold, Symmetry and Ring as
+ * THE DESTINATION LIST IS EIGHT. The engine gained Fold as
  * destinations so the sample & hold can step the fold -- the Buchla Easel
  * wavefolder is a sound source, and a source you cannot modulate is half an
  * instrument. DS800_DST_COUNT is 11 in ds800_mod.h; these six lists must say
@@ -76,7 +76,7 @@ static const char *DS800_MOD_CHAIN_PARAMS =
   "ions\":[\"None\",\"LFO 1\",\"LFO 2\",\"S&H\",\"Clock\",\"Amp Env\",\"Filter Env\",\"Osc 2\",\"Pressu"
   "re\",\"Keytrack\"],\"default\":0,\"label\":\"S1 Src\"},{\"key\":\"mod1_dst\",\"name\":\"1 Dst\",\"ty"
   "pe\":\"enum\",\"options\":[\"None\",\"LP Cutoff\",\"Cutoff 2\",\"Resonance\",\"Pitch\",\"Pulse Width\",\"VCA\",\""
-  "Pan\",\"Fold\",\"Symmetry\",\"Ring\"],\"default\":0,\"label\":\"S1 Dst\"},{\"key\":\"mod1_depth\",\"name\":\"1 Dep\",\"typ"
+  "Fold\"],\"default\":0,\"label\":\"S1 Dst\"},{\"key\":\"mod1_depth\",\"name\":\"1 Dep\",\"typ"
   "e\":\"float\",\"min\":-1,\"max\":1,\"step\":0.001,\"default\":0,\"label\":\"S1 Dep\"},{\"key\":\"mod"
   "2_src\",\"name\":\"2 Src\",\"type\":\"enum\",\"options\":[\"None\",\"LFO 1\",\"LFO 2\",\"S&H\",\"Clo"
   "ck\",\"Amp Env\",\"Filter Env\",\"Osc 2\",\"Pressure\",\"Keytrack\"],\"default\":0,\"label\":\"S2 Sr"
@@ -87,7 +87,7 @@ static const char *DS800_MOD_CHAIN_PARAMS =
   "ions\":[\"None\",\"LFO 1\",\"LFO 2\",\"S&H\",\"Clock\",\"Amp Env\",\"Filter Env\",\"Osc 2\",\"Pressu"
   "re\",\"Keytrack\"],\"default\":0,\"label\":\"S3 Src\"},{\"key\":\"mod3_dst\",\"name\":\"3 Dst\",\"ty"
   "pe\":\"enum\",\"options\":[\"None\",\"LP Cutoff\",\"Cutoff 2\",\"Resonance\",\"Pitch\",\"Pulse Width\",\"VCA\",\""
-  "Pan\",\"Fold\",\"Symmetry\",\"Ring\"],\"default\":0,\"label\":\"S3 Dst\"},{\"key\":\"mod3_depth\",\"name\":\"3 Dep\",\"typ"
+  "Fold\"],\"default\":0,\"label\":\"S3 Dst\"},{\"key\":\"mod3_depth\",\"name\":\"3 Dep\",\"typ"
   "e\":\"float\",\"min\":-1,\"max\":1,\"step\":0.001,\"default\":0,\"label\":\"S3 Dep\"},{\"key\":\"mod"
   "4_src\",\"name\":\"4 Src\",\"type\":\"enum\",\"options\":[\"None\",\"LFO 1\",\"LFO 2\",\"S&H\",\"Clo"
   "ck\",\"Amp Env\",\"Filter Env\",\"Osc 2\",\"Pressure\",\"Keytrack\"],\"default\":0,\"label\":\"S4 Sr"
@@ -98,7 +98,7 @@ static const char *DS800_MOD_CHAIN_PARAMS =
   "ions\":[\"None\",\"LFO 1\",\"LFO 2\",\"S&H\",\"Clock\",\"Amp Env\",\"Filter Env\",\"Osc 2\",\"Pressu"
   "re\",\"Keytrack\"],\"default\":0,\"label\":\"S5 Src\"},{\"key\":\"mod5_dst\",\"name\":\"5 Dst\",\"ty"
   "pe\":\"enum\",\"options\":[\"None\",\"LP Cutoff\",\"Cutoff 2\",\"Resonance\",\"Pitch\",\"Pulse Width\",\"VCA\",\""
-  "Pan\",\"Fold\",\"Symmetry\",\"Ring\"],\"default\":0,\"label\":\"S5 Dst\"},{\"key\":\"mod5_depth\",\"name\":\"5 Dep\",\"typ"
+  "Fold\"],\"default\":0,\"label\":\"S5 Dst\"},{\"key\":\"mod5_depth\",\"name\":\"5 Dep\",\"typ"
   "e\":\"float\",\"min\":-1,\"max\":1,\"step\":0.001,\"default\":0,\"label\":\"S5 Dep\"},{\"key\":\"mod"
   "6_src\",\"name\":\"6 Src\",\"type\":\"enum\",\"options\":[\"None\",\"LFO 1\",\"LFO 2\",\"S&H\",\"Clo"
   "ck\",\"Amp Env\",\"Filter Env\",\"Osc 2\",\"Pressure\",\"Keytrack\"],\"default\":0,\"label\":\"S6 Sr"
