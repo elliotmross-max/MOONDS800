@@ -17,15 +17,20 @@ Four voices, each with five sound sources and its own filter:
 
 ```
   ┌── osc 1 ──► wavefolder ──┐
-  │                          ├──► mixer ──► ladder filter ──► VCA ──► out
-  └── osc 2 ──► wavefolder ──┘        ▲
-          sub oscillator ─────────────┤
-          noise ──────────────────────┘
+  │                          ├──► ring ──► mixer ──► ladder filter ──► VCA ──► pan ──► out
+  └── osc 2 ──► wavefolder ──┘              ▲
+          sub oscillator ────────────────────┤
+          noise ─────────────────────────────┘
 ```
 
-**Two oscillators**, each with a **triangle wavefolder** and a **wavefolder**
-control. Fold adds harmonics; a filter can only take them away. That is the
-whole reason the folder is a sound source rather than another filter setting.
+**Two oscillators**, each with a **triangle wavefolder**. Fold adds harmonics; a
+filter can only take them away. That is the whole reason the folder is a sound
+source rather than another filter setting. Each folder has its own **Symmetry**,
+which offsets the fold point so the two halves of the wave fold by different
+amounts.
+
+**A ring modulator** multiplies the two folded oscillators, which is why it sits
+after the folder: it modulates folded material rather than the other way round.
 
 **A sub oscillator** an octave below osc 1, and **noise** with Low, Pink
 and White settings.
@@ -33,14 +38,19 @@ and White settings.
 **One resonant lowpass ladder filter** per voice, with its own contour and key
 tracking. There is no highpass and no filter mode switch.
 
-**Each key responds to pressure on its own.** Leaning into one pad opens that
-note's filter and leaves the others untouched — the filter movement follows
-your fingers, note by note.
+**Each key responds to pressure on its own** — but only once you patch it. Set a
+matrix slot's source to Pressure and its destination to LP Cutoff, then leaning
+into one pad opens that note's filter and leaves the others untouched. There is
+no fixed routing, so a default patch is unaffected.
 
-**Six modulation slots**, any source to any destination: two free-running LFOs,
-a stepped sample and hold on its own 0.2–100 Hz clock, both envelopes, osc 2 at
-audio rate, the noise source, key position, and per-key pressure. Destinations
-include cutoff, resonance, pitch, pulse width, fold and VCA.
+**Six modulation slots**, any source to any destination. Sources: two
+free-running LFOs, a stepped sample and hold on its own 0.2–100 Hz clock, the
+clock itself, both envelopes, osc 2 at audio rate, the noise source, key
+position, and per-key pressure. Destinations: LP cutoff, resonance, pitch, pulse
+width, VCA, **pan**, fold, **symmetry** and **ring**.
+
+**Voices are panned** across the stereo field. Pan is a linear law: at centre a
+voice sits between the two channels, and a matrix slot aimed at Pan moves it.
 
 ## Installing on Move
 
@@ -60,13 +70,18 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
 ## First five minutes
 
 1. Play a few pads. Four notes at once is normal.
-2. Turn up **Pressure to Cutoff**, then hold two pads at different pressures.
-   Each note should brighten independently. This is the instrument's centre.
+2. Lower **Cutoff**, set a matrix slot's source to **Pressure** and its
+   destination to **LP Cutoff**, and turn its depth up. Hold two pads at
+   different pressures: each note brightens independently. This is the
+   instrument's centre.
 3. Turn **Fold** up on either oscillator. At 0 the wave is clean; past halfway
-   it becomes a ragged harmonic cluster.
+   it becomes a ragged harmonic cluster. Aim another slot at **Symmetry** and
+   the fold moves off centre — the two halves of the wave stop matching.
 4. Set a matrix slot's source to **S&H** and its destination to **Fold**. The
    tone steps in rhythm with the sample and hold clock.
-5. **Mono/Poly** on the root page: Mono is last-note priority, and releasing the
+5. Aim a slot at **Ring** and turn the depth up. The two oscillators multiply,
+   and the voice gains a metallic edge that no filter setting will give you.
+6. **Mono/Poly** on the root page: Mono is last-note priority, and releasing the
    top note falls back to a held one.
 
 ## Pages
@@ -87,6 +102,11 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
 A page holds at most eight knobs. That is the host grid, not a limitation of
 the instrument.
 
+**Symmetry, Ring and Pan have no knobs of their own.** They are matrix
+destinations: reach them from a modulation slot's Destination list, and set how
+far the slot moves them with its Depth. At zero depth each is transparent — the
+dry oscillator sum, the mono field, and an unfolded fold point.
+
 ## Parameters — 60
 
 Every control is reachable: each has a page to live on and a setter the host can
@@ -98,7 +118,7 @@ showing a number.
 ## Files
 
 ```
-src/moons800.c                  the engine: oscillators, folders, filter
+src/moons800.c                  the engine: oscillators, folders, ring, filter
 src/moons800.h                  engine types, ladder coefficients, voice structs
 src/ds800_lfo.c / .h            the two LFOs
 src/ds800_sh.c / .h             sample and hold and its clock
@@ -112,6 +132,7 @@ module.json                     the manifest
 scripts/{build,install,test}.sh build, deploy, verify
 vendor/schwung/plugin_api_v1.h  Schwung's header, vendored
 docs/MOONDS800-manual.pdf       the manual
+docs/index.html                 the catalogue page
 tools/build_manual.py           rebuilds the manual
 ```
 
@@ -145,6 +166,13 @@ module appears in the menu and the slot stays empty:
   `moonds800/` directory and extracting into the parent nests them one level
   too deep and the module never loads.
 
+### The engine is built in `create_instance`, not on a worker
+
+The host calls `set_param("state")` as soon as `create_instance` returns, and may
+send notes. A worker still writing defaults overwrote the restored patch, while
+`get_param` went on reporting it from the base table. Building inline costs a
+fraction of a millisecond and removes the race.
+
 ### The wrapper reads `moons800_meta.h`
 
 The wrapper `#include`s that file and serves `DS800_UI_HIERARCHY` and
@@ -175,14 +203,30 @@ a long release is never cut short by the next note.
 The engine works in float stereo and knows nothing about the host. The wrapper
 clips and converts to interleaved int16 once, at the boundary.
 
+### Pan is linear, not constant-power
+
+`lp = 0.5 + 0.5 * pan`, `rp = 1 - lp`, two multiplies. Constant-power panning
+needs `sin`/`cos` or a lookup table per voice per sample, and this engine's rule
+is no transcendentals and no divide inside the render loop. A voice's position
+is fixed rather than swept, so the 3 dB middle isn't heard as a level change.
+
 ## Known open items
 
+- **The test sweep still expects three things the manifest no longer declares.**
+  `lfo2_rate` and `sh_rate` are checked against 0–4 where the manifest says
+  0–1; `wave1`/`wave2` against 0–3 where the waveforms list five options; and
+  `sub_osc`, `sub1_lvl`, `sub2_lvl`, `sym1`, `sym2`, `ring_level`, `ring_src`,
+  `ring_pitch` are swept although none is a manifest key. The engine is right;
+  the expectations are stale.
+- **Symmetry, Ring and Pan are matrix-only.** They have no knobs, by design, so
+  a patch that doesn't route them sounds exactly as it did before they existed.
 - **The cutoff knob graphic can disagree with its readout.** The readout comes
   from the plugin and is correct; the knob graphic is drawn from the automation
   lane, which overlays the parameter. A base-value table in the wrapper keeps
   the readout right.
 - **A page holds at most eight knobs.** Nine spills the ninth onto an overflow
   page.
+- **Parameter locks are untested on hardware.**
 
 Earlier speculative changes — `claims_edit_ccs` in `module.json`, `name` on
 hierarchy levels, `short_name` on params — made things worse rather than better
@@ -199,4 +243,7 @@ Thanks to [Schwung](https://github.com/charlesvestal/schwung) for the module
 platform and its documentation, and to
 [Model-72](https://github.com/sd88me/schwung-model72) and
 [setBfree for Schwung](https://github.com/pdubucq/schwung-setbfree) for the
-module layout conventions followed here.
+module layout conventions followed here. Thanks also to
+[Charles Vestal](https://github.com/charlesvestal) for the PR that fixed the
+restored-patch race, connected pressure as a matrix source, and moved the Pitch
+sum after every matrix input was set.
