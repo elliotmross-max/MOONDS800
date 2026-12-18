@@ -213,6 +213,7 @@ typedef struct {
     double  pw[2];             /* pulse width offset, -0.25..+0.25       */
     double  lvl[2][2];         /* core, sub -- one sub, not two taps      */
     double  fold[2];           /* wavefolder depth, 0..1                 */
+    double  sym[2];            /* wavefolder symmetry, matrix-reachable  */
     /* The note this voice was playing when another note STOLE it. Stealing
      * overwrites `note`, so without this the original note's note_off finds
      * nothing, the gate is never dropped, and the voice never reaches IDLE. */

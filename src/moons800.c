@@ -66,6 +66,9 @@ const char *const ds800_octave_names[DS800_OCT_COUNT] = {
  * top of the attack knob still audibly rising when the stage flipped. */
 #define DS800_ENV_ARRIVE  0.9995
 
+/* The Buchla Easel wavefolder's symmetry limit. */
+#define DS800_SYM_MAX  0.7
+
 #define DS800_ATT_MIN_S   0.001
 #define DS800_ATT_MAX_S  10.0
 #define DS800_DEC_MIN_S   0.005
@@ -156,7 +159,7 @@ static double wave_sample(uint8_t shape, double phase, double pw)
  * parameter layer: the matrix can reach Symmetry as a destination, so a limit
  * enforced only at the knob would not hold.
  */
-static inline double fold_sample(double x, double depth)
+static inline double fold_sample(double x, double depth, double sym)
 {
     if (depth <= 0.0) return x;
 
@@ -175,7 +178,9 @@ static inline double fold_sample(double x, double depth)
      *   depth 0.5  -> x4.5  a 0.7 oscillator peaks at 3.15, folds twice
      *   depth 1    -> x8    heavily folded
      */
-    double driven = x * (1.0 + depth * 7.0);
+    if (sym >  DS800_SYM_MAX) sym =  DS800_SYM_MAX;
+    if (sym < -DS800_SYM_MAX) sym = -DS800_SYM_MAX;
+    double driven = x * (1.0 + depth * 7.0) + sym;
 
     double y = driven;
 
@@ -734,7 +739,7 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
     const double ktrack = (double)s->key_track;
 
     for (int i = 0; i < frames; i++) {
-        double mix = 0.0;
+        double mix = 0.0, mix_l = 0.0, mix_r = 0.0;
 
         /* The S&H clock is ONE, shared by every voice -- the 2600 puts a
          * single clock on the panel and it drives the module for all notes.
@@ -826,6 +831,9 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
              * except Fold and Symmetry, which are per oscillator and applied
              * inside the loop below. */
             double fold_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_FOLD);
+            double sym_mod  = ds800_mod_sum(&v->mod, &min, DS800_DST_SYMMETRY);
+            double pan_mod  = ds800_mod_sum(&v->mod, &min, DS800_DST_PAN);
+            double ring_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_RING);
 
             for (int o = 0; o < 2; o++) {
                 v->inc[o] = v->freq * v->oct_ratio[o] * pitch_mul / s->sample_rate;
@@ -862,7 +870,7 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
                 if (fold_depth < 0.0) fold_depth = 0.0;
                 if (fold_depth > 1.0) fold_depth = 1.0;
 
-                osc = fold_sample(osc, fold_depth);
+                osc = fold_sample(osc, fold_depth, v->sym[o] + sym_mod);
 
                 fold_out[o] = osc;
             }
@@ -871,6 +879,10 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
              * Source, Pan) went with it, and so did the crossfade machinery.
              * The dry oscillator sum is what this voice is now. */
             acc += fold_out[0] + fold_out[1];
+            if (ring_mod > 0.0001) {
+                double r = ring_mod > 1.0 ? 1.0 : ring_mod;
+                acc += r * fold_out[0] * fold_out[1];
+            }
 
             /* THE PRE-FILTER MIXER'S NOISE SOURCE.
              *
@@ -951,7 +963,13 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
             double vca_mod = 1.0 + ds800_mod_sum(&v->mod, &min, DS800_DST_VCA);
             if (vca_mod < 0.0) vca_mod = 0.0;
 
-            mix += filtered * ev * vca_mod;
+            double v_out = filtered * ev * vca_mod;
+            double lp = 0.5 + 0.5 * pan_mod;
+            if (lp < 0.0) lp = 0.0;
+            if (lp > 1.0) lp = 1.0;
+            mix     += v_out;
+            mix_l   += v_out * (lp * 2.0);
+            mix_r   += v_out * ((1.0 - lp) * 2.0);
 
             /* --- retire: only when the envelope is fully idle -------- */
             if (v->env_amp.stage == DS800_ENV_IDLE) {
@@ -964,12 +982,15 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
             }
         }
 
-        double out = mix * (double)s->volume;
-        if (out >  1.0) out =  1.0;
-        if (out < -1.0) out = -1.0;
+        double vol = (double)s->volume;
+        double o_l = mix_l * vol, o_r = mix_r * vol;
+        if (o_l >  1.0) o_l =  1.0;
+        if (o_l < -1.0) o_l = -1.0;
+        if (o_r >  1.0) o_r =  1.0;
+        if (o_r < -1.0) o_r = -1.0;
 
-        out_l[i] = (float)out;
-        out_r[i] = (float)out;
+        out_l[i] = (float)o_l;
+        out_r[i] = (float)o_r;
     }
 
     /* Pick up ANY parameter change made since the last block.
