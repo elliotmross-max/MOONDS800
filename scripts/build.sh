@@ -22,6 +22,7 @@ rm -rf dist/moonds800
 mkdir -p dist/moonds800
 cp build/pack/* dist/moonds800/
 [ -f src/help.json ] && cp src/help.json dist/moonds800/help.json
+[ -f LICENSE ] && cp LICENSE dist/moonds800/LICENSE
 (cd dist && tar -czvf moonds800-module.tar.gz moonds800/)
 
 TARBALL="build/moonds800-module.tar.gz"
