@@ -46,16 +46,6 @@
  * block. No file I/O, no allocation, no blocking, no logging in any of them.
  */
 
-/* _GNU_SOURCE BEFORE ANY INCLUDE. Without it glibc hides cpu_set_t and the
- * affinity call: CPU_ZERO/CPU_SET expand to nothing, cpu_set_t stays
- * uninitialised, and the worker hands the kernel a garbage CPU mask through
- * pthread_setaffinity_np. That is what the three implicit-declaration
- * warnings on every build were saying, and they were dismissed as harmless.
- * DSM sets this and loads; DS800 did not and did crash on the SPI path. */
-#if defined(__linux__) && !defined(_GNU_SOURCE)
-#define _GNU_SOURCE 1
-#endif
-
 #include "moons800.h"
 #include "moons800_meta.h"      /* DS800_CHAIN_PARAMS        */
 #include "moons800_mod_meta.h"  /* DS800_MOD_CHAIN_PARAMS    */
@@ -63,11 +53,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include <stdatomic.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <pthread.h>
-#include <sched.h>
 
 #if defined(DS800_HOST_SIM)
 /* The simulator calls the exported functions directly and needs no header. */
@@ -88,19 +75,9 @@ _Static_assert(offsetof(plugin_api_v2_t, render_block) >
  * read-only status keys, with headroom. */
 #define DS800_BASE_SLOTS 96
 
-/* What the worker is given. Heap-allocated by create_instance, freed by the
- * worker -- see the note above dsm_worker/DSM's own history.
- *
- * The rate MUST travel by value on the heap, not through inst->sample_rate:
- * create_instance assigns that field immediately before pthread_create, and
- * the worker can be scheduled before the store lands, reading calloc's 0.0.
- * build_tables then refuses at its rate guard and ready never publishes. */
 typedef struct {
     ds800_t    engine;
-    atomic_int ready;              /* published by the worker, read by audio */
-    pthread_t  worker;
-    int        worker_started;
-    double     sample_rate;
+    int        ready;              /* the engine built; set once, by create */
 
     /* staging for render_block: the engine writes float stereo, we convert
      * to interleaved int16 out of this. In the instance, not on the stack. */
@@ -125,12 +102,6 @@ typedef struct {
      * create_instance (see the threading contract above). */
     struct { char key[24]; float val; uint8_t used; } base[DS800_BASE_SLOTS];
 } ds800_instance_t;
-
-typedef struct {
-    ds800_instance_t *inst;
-    double            sample_rate;
-} ds800_worker_arg_t;
-
 
 /* ---------------------------------------------------------------------------
  * Parameter service
@@ -212,46 +183,6 @@ static int ds800_is_int_key(const char *key)
 }
 
 /* ---------------------------------------------------------------------------
- * Worker -- builds the engine off the audio callback.
- * ------------------------------------------------------------------------ */
-
-static void *ds800_worker(void *arg)
-{
-    ds800_worker_arg_t *wa = (ds800_worker_arg_t *)arg;
-
-    /* Take what we need, then release the argument at once. Nothing below
-     * depends on `wa`, and the worker owns this allocation. */
-    ds800_instance_t *inst = wa->inst;
-    const double      rate = wa->sample_rate;
-    free(wa);
-
-#if defined(__linux__)
-    /* Demote first: threads inherit the creator's SCHED_FIFO priority, and a
-     * FIFO 70 worker would starve Move's own Link Main at FIFO 35. Both this
-     * and the pinning below are Linux-only -- cpu_set_t, CPU_ZERO/CPU_SET and
-     * pthread_setaffinity_np are glibc, and macOS has none of them, so the
-     * whole block is guarded and the file still compiles natively. */
-    struct sched_param sp;
-    memset(&sp, 0, sizeof(sp));
-    sp.sched_priority = 0;
-    pthread_setschedparam(pthread_self(), SCHED_OTHER, &sp);
-
-    /* Keep off core 3 -- that core belongs to the SPI callback. */
-    cpu_set_t set;
-    CPU_ZERO(&set);
-    CPU_SET(0, &set);
-    CPU_SET(1, &set);
-    CPU_SET(2, &set);
-    pthread_setaffinity_np(pthread_self(), sizeof(set), &set);
-#endif
-
-    int rc = ds800_build_tables(&inst->engine, rate, 440.0);
-
-    atomic_store_explicit(&inst->ready, rc == 0 ? 1 : 0, memory_order_release);
-    return NULL;
-}
-
-/* ---------------------------------------------------------------------------
  * v2 entry points
  * ------------------------------------------------------------------------ */
 
@@ -263,40 +194,24 @@ static void *create_instance(const char *module_dir, const char *json_defaults)
     ds800_instance_t *inst = (ds800_instance_t *)calloc(1, sizeof(*inst));
     if (!inst) return NULL;
 
-    /* MOVE_SAMPLE_RATE is 44100. Do not assume 48000: at 48 kHz the whole
+    /* BUILT HERE, NOT ON A WORKER. The host calls set_param("state") as soon as
+     * this returns, and may send notes. A worker still writing the defaults
+     * overwrote the restored patch, while get_param went on reporting it from
+     * the base table. The build is a fraction of a millisecond.
+     *
+     * MOVE_SAMPLE_RATE is 44100. Do not assume 48000: at 48 kHz the whole
      * instrument plays about a semitone and a half sharp. */
-    inst->sample_rate = 44100.0;
-    atomic_store_explicit(&inst->ready, 0, memory_order_relaxed);
-
-    /* The worker's argument goes on the heap and the WORKER frees it: its
-     * lifetime outlives create_instance's frame. Handing the rate "by value"
-     * through a stack struct is not safe for a thread that outlives the
-     * frame -- the pointer is still a pointer. */
-    ds800_worker_arg_t *wa = (ds800_worker_arg_t *)malloc(sizeof(*wa));
-    if (!wa) { free(inst); return NULL; }
-    wa->inst        = inst;
-    wa->sample_rate = inst->sample_rate;
-
-    if (pthread_create(&inst->worker, NULL, ds800_worker, wa) != 0) {
-        free(wa);
+    if (ds800_build_tables(&inst->engine, 44100.0, 440.0) != 0) {
         free(inst);
         return NULL;
     }
-    inst->worker_started = 1;
-
-    /* Returns immediately: the slot exists and outputs silence until the
-     * worker publishes ready. Building inline here is what produced
-     * `took 4294967.295 ms on the SPI callback` on DSM -- the usize overflow
-     * sentinel -- which stalls the whole device rather than just this slot. */
+    inst->ready = 1;
     return inst;
 }
 
 static void destroy_instance(void *instance)
 {
-    ds800_instance_t *inst = (ds800_instance_t *)instance;
-    if (!inst) return;
-    if (inst->worker_started) pthread_join(inst->worker, NULL);
-    free(inst);
+    free(instance);
 }
 
 static void on_midi(void *instance, const uint8_t *msg, int len, int source)
@@ -473,7 +388,7 @@ static int get_param(void *instance, const char *key, char *buf, int buf_len)
     }
 
     if (!strcmp(key, "ready")) {
-        int r = inst ? atomic_load_explicit(&inst->ready, memory_order_acquire) : 0;
+        int r = inst ? inst->ready : 0;
         int n = snprintf(buf, (size_t)buf_len, "%d", r);
         return (n < 0 || n >= buf_len) ? -1 : n;
     }
@@ -514,10 +429,10 @@ static int get_error(void *instance, char *buf, int buf_len)
     ds800_instance_t *inst = (ds800_instance_t *)instance;
     if (!buf || buf_len <= 0) return -1;
 
-    int ready = inst ? atomic_load_explicit(&inst->ready, memory_order_acquire) : 0;
+    int ready = inst ? inst->ready : 0;
     if (ready == 1) { buf[0] = '\0'; return 0; }
 
-    int n = snprintf(buf, (size_t)buf_len, "engine building");
+    int n = snprintf(buf, (size_t)buf_len, "engine failed to build");
     return (n < 0 || n >= buf_len) ? -1 : n;
 }
 
@@ -528,7 +443,7 @@ static void render_block(void *instance, int16_t *out_lr, int frames)
     ds800_instance_t *inst = (ds800_instance_t *)instance;
     if (!out_lr || frames <= 0) return;
 
-    if (!inst || atomic_load_explicit(&inst->ready, memory_order_acquire) != 1) {
+    if (!inst || inst->ready != 1) {
         for (int i = 0; i < frames * 2; i++) out_lr[i] = 0;
         return;
     }

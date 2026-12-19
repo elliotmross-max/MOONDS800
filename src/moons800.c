@@ -315,6 +315,7 @@ int ds800_build_tables(ds800_t *s, double sample_rate, double base_hz)
     s->sample_rate  = sample_rate;
     s->base_note    = base_hz;
     s->mono_note    = -1;
+    s->pressure_coeff = 1.0 / (0.005 * sample_rate);   /* ~5 ms */
 
     for (int o = 0; o < 2; o++) {
         s->oct_sel[o]     = DS800_OCT_UNISON;
@@ -483,6 +484,11 @@ static void voice_set_note(ds800_voice_t *v, const ds800_t *s,
     v->releasing = false;
     v->age       = age;
 
+    /* Pressure belongs to the key, so a new note starts without the last
+     * one's. */
+    v->pressure        = 0.0;
+    v->pressure_smooth = 0.0;
+
     /* A new note is a new onset, not a continuation of the last one. */
     v->phase[0] = 0.0;
     v->phase[1] = 0.0;
@@ -580,23 +586,30 @@ void ds800_note_off(ds800_t *s, int note)
     }
 }
 
-/* PRESSURE IS NOT ROUTED ANY MORE.
- *
- * These two entry points are kept because the plugin wrapper calls
- * ds800_set_note_pressure() on every 0xA0 the Move's pads send, and removing
- * the symbols would break the build. They are deliberately inert: the fixed
- * pressure->cutoff and pressure->release routings were removed to simplify
- * the panel. Pressure remains available as a SOURCE in the matrix for anyone
- * who wants to patch it.
+/* PRESSURE IS A MATRIX SOURCE, and has no fixed routing: nothing moves until a
+ * slot's source is Pressure. These store it; the render loop smooths it and
+ * hands it to the matrix.
  */
-void ds800_set_pressure(ds800_t *s, float pressure)
+static float clamp_pressure(float p)
 {
-    (void)s; (void)pressure;
+    return p > 0.0f ? (p < 1.0f ? p : 1.0f) : 0.0f;
 }
 
+/* The whole channel (USB controllers). */
+void ds800_set_pressure(ds800_t *s, float pressure)
+{
+    if (s) s->pressure = clamp_pressure(pressure);
+}
+
+/* One key (Move's pads). */
 void ds800_set_note_pressure(ds800_t *s, int note, float pressure)
 {
-    (void)s; (void)note; (void)pressure;
+    if (!s) return;
+    for (int i = 0; i < DS800_VOICES; i++) {
+        ds800_voice_t *v = &s->voice[i];
+        if (v->active && !v->releasing && v->note == note)
+            v->pressure = clamp_pressure(pressure);
+    }
 }
 
 /* ---------------------------------------------------------------------------
@@ -790,14 +803,18 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
             min.clock     = s->sh_clock_square;
             min.env_amp   = ev;
             min.env_filt  = ef;
-            /* Pulse-width modulation is read first: the min struct feeds the
-             * matrix, and osc2's core is one of its inputs. */
+            min.osc2      = wave_sample(v->wave[1], v->phase[1], v->pw[1]);
+            /* This key's pressure or the channel's, whichever is more. */
+            double press  = v->pressure > (double)s->pressure ? v->pressure
+                                                              : (double)s->pressure;
+            v->pressure_smooth += s->pressure_coeff * (press - v->pressure_smooth);
+            min.pressure  = v->pressure_smooth;
+            min.keytrack  = ((double)v->note - 60.0) / 36.0;
+
+            /* Every input is set by here: the matrix may read any of them. */
             double pitch_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_PITCH);
             double pitch_mul = 1.0 + pitch_mod * 0.25;
             if (pitch_mul < 0.01) pitch_mul = 0.01;
-            min.osc2      = wave_sample(v->wave[1], v->phase[1], v->pw[1]);
-            min.pressure  = 0.0;
-            min.keytrack  = ((double)v->note - 60.0) / 36.0;
 
             /* Pulse-width modulation. Read once; the oscillator loop applies
              * it to the pulse shapes only, and wave_sample ignores it for the
