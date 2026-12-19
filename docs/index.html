@@ -25,46 +25,57 @@
   body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 0 28px; }
 
-  /* hero: the image returns, but shorter, so less scrolling to reach content */
-  .plinth { position: relative; min-height: 62vh; display: flex; align-items: flex-end; background: url('img/alien.png') center 34% / cover no-repeat, var(--void); border-bottom: 1px solid var(--rule); }
+  .plinth { position: relative; min-height: 58vh; display: flex; align-items: flex-end; background: url('img/alien.png') center 34% / cover no-repeat, var(--void); border-bottom: 1px solid var(--rule); }
   .plinth::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(10,8,6,.88) 0%, rgba(10,8,6,.28) 45%, rgba(10,8,6,.97) 100%); }
-  .plinth-inner { position: relative; z-index: 2; padding: 0 28px 52px; width: 100%; max-width: 1000px; margin: 0 auto; }
+  .plinth-inner { position: relative; z-index: 2; padding: 0 28px 48px; width: 100%; max-width: 1000px; margin: 0 auto; }
   .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--rust); display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
   .eyebrow::after { content: ''; height: 1px; flex: 1; background: linear-gradient(to right, var(--rust), transparent); }
   h1.wordmark { font-family: var(--serif); font-weight: 400; margin: 0; font-size: clamp(40px, 9vw, 104px); line-height: .92; color: #f8f4ea; }
   .subtitle { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 2.2vw, 23px); color: var(--amber); margin: 18px 0 0; max-width: 36ch; }
-  .plinth-meta { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 28px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
+  .plinth-meta { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 26px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
   .plinth-meta b { color: var(--ink); font-weight: 500; }
 
-  /* contents moved into the hero band, so it costs no scroll of its own */
-  .contents { padding: 34px 0 0; }
-  .contents h2 { display: none; }
+  .contents { padding: 30px 0 0; }
   .contents ol { list-style: none; margin: 0; padding: 0; counter-reset: c; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 34px; }
   .contents li { counter-increment: c; border-top: 1px solid var(--rule); }
-  .contents a { display: flex; align-items: baseline; gap: 14px; padding: 10px 0; color: var(--ink); text-decoration: none; font-size: .95rem; }
+  .contents a { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; color: var(--ink); text-decoration: none; font-size: .95rem; }
   .contents a:hover .t { color: var(--amber); }
   .contents a::before { content: counter(c, decimal-leading-zero); font-family: var(--mono); font-size: 10px; color: var(--rust); min-width: 20px; }
   .contents .t { font-family: var(--serif); font-size: 16px; }
-  .contents .dots { display: none; }
-  .contents .pg { display: none; }
 
-  /* two columns so each section is read at a glance rather than scrolled */
-  section.entry { padding: 40px 0; border-bottom: 1px solid var(--rule); }
+  /* the panel: eight encoders in one row, as Schwung draws its grid */
+  .panel { padding: 40px 0 8px; }
+  .panel h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 3.6vw, 32px); margin: 0 0 6px; color: #f8f4ea; }
+  .panel .lede { color: var(--grey); max-width: 64ch; margin-bottom: 22px; }
+  .deck { border: 1px solid var(--rule); padding: 22px 20px 18px; background: var(--slate); }
+  .deck-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+  .deck-name { font-family: var(--mono); font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--amber); }
+  .deck-role { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); }
+  .row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .row { grid-template-columns: repeat(4, 1fr); } }
+  .cell { text-align: center; }
+  .ring { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid var(--rule); margin: 0 auto 8px; position: relative; }
+  .cell.w .ring { border-color: #e9e5dd; }
+  .cell.a .ring { border-color: var(--amber); }
+  .cell .n { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; color: var(--grey); display: block; }
+  .cell .k { font-family: var(--sans); font-size: 11px; color: var(--ink); display: block; margin-top: 2px; line-height: 1.25; }
+  .panel-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--grey); margin-top: 14px; }
+
+  section.entry { padding: 36px 0; border-bottom: 1px solid var(--rule); }
   section.entry:nth-of-type(even) { background: var(--slate); }
   .entry-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
   .model { font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--rust); }
   h2.entry-title { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 38px); margin: 0; color: #f8f4ea; }
-  .entry-claim { font-family: var(--serif); font-style: italic; color: var(--amber); font-size: 18px; margin: 4px 0 18px; }
+  .entry-claim { font-family: var(--serif); font-style: italic; color: var(--amber); font-size: 18px; margin: 4px 0 16px; }
   .cols { columns: 2; column-gap: 3rem; }
   @media (max-width: 820px) { .cols { columns: 1; } }
-  .cols p { max-width: none; }
   p { margin: 0 0 12px; }
-  .spec { border-top: 1px solid var(--rule); margin-top: 18px; }
+  .spec { border-top: 1px solid var(--rule); margin-top: 16px; }
   .spec div { display: flex; gap: 18px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
   .spec dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); min-width: 120px; }
   .spec dd { margin: 0; font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
 
-  .chart { padding: 44px 0; background: var(--stone); }
+  .chart { padding: 40px 0; background: var(--stone); }
   .chart h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; color: #f8f4ea; }
   .chart .lede { color: var(--grey); max-width: 62ch; margin-bottom: 22px; }
   .decks { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0 44px; align-items: start; }
@@ -74,9 +85,8 @@
   th { color: var(--grey); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 10px; }
   td.k { color: var(--amber); white-space: nowrap; }
   td.v { color: var(--ink); }
-  td.p { color: var(--rust); }
 
-  .manual { padding: 44px 0; text-align: center; }
+  .manual { padding: 40px 0; text-align: center; }
   .manual h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; color: #f8f4ea; }
   .manual p { color: var(--grey); max-width: 58ch; margin: 0 auto 22px; }
   .cta { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -84,8 +94,8 @@
   .btn.ghost { background: transparent; color: var(--amber); }
   .btn:hover { background: var(--rust); border-color: var(--rust); color: #fff; }
 
-  footer { padding: 34px 0 44px; border-top: 1px solid var(--rule); color: var(--grey); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
-  footer .row { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
+  footer { padding: 32px 0 44px; border-top: 1px solid var(--rule); color: var(--grey); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
+  footer .row2 { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
   a { color: inherit; }
 </style>
 </head>
@@ -99,7 +109,7 @@
     <div class="plinth-meta">
       <span>Voices <b>4</b></span>
       <span>Parameters <b>60</b></span>
-      <span>Slot <b>Sound Generator</b></span>
+      <span>Pages <b>10</b></span>
       <span>Version <b>0.1.8</b></span>
     </div>
   </div>
@@ -113,6 +123,108 @@
     <li><a href="#data"><span class="t">Specification</span></a></li>
     <li><a href="#rigging"><span class="t">Rigging</span></a></li>
   </ol></nav>
+
+  <section class="panel" id="panel-top">
+    <h2>The panel</h2>
+    <p class="lede">Eight encoders in one row, over eight columns of pads. Each page is those eight cells, and the ring colour says which physical knob drives which cell — knobs 1&ndash;4 white, knobs 5&ndash;8 amber, as Schwung draws them. A dark ring is a knob with nothing behind it.</p>
+
+    <div class="deck">
+      <div class="deck-head"><span class="deck-name">Page 1 · Root</span><span class="deck-role">the eight you play from</span></div>
+      <div class="row">
+        <div class="cell w"><div class="ring"></div><span class="n">K1</span><span class="k">Cutoff</span></div>
+        <div class="cell w"><div class="ring"></div><span class="n">K2</span><span class="k">Resonance</span></div>
+        <div class="cell w"><div class="ring"></div><span class="n">K3</span><span class="k">Osc 1</span></div>
+        <div class="cell w"><div class="ring"></div><span class="n">K4</span><span class="k">Osc 2</span></div>
+        <div class="cell a"><div class="ring"></div><span class="n">K5</span><span class="k">Noise</span></div>
+        <div class="cell a"><div class="ring"></div><span class="n">K6</span><span class="k">Sub</span></div>
+        <div class="cell a"><div class="ring"></div><span class="n">K7</span><span class="k">Volume</span></div>
+        <div class="cell a"><div class="ring"></div><span class="n">K8</span><span class="k">Mono/Poly</span></div>
+      </div>
+    </div>
+
+    <div class="decks" style="margin-top:18px">
+      <table>
+        <caption>Osc 1 &mdash; page 2</caption>
+        <tr><td class="k">Wave</td><td class="v">K1</td></tr>
+        <tr><td class="k">PW</td><td class="v">K2</td></tr>
+        <tr><td class="k">Fold</td><td class="v">K3</td></tr>
+        <tr><td class="k">Octave</td><td class="v">K4</td></tr>
+        <tr><td class="k">Osc 1 level</td><td class="v">K5</td></tr>
+      </table>
+      <table>
+        <caption>Osc 2 &mdash; page 3</caption>
+        <tr><td class="k">Wave</td><td class="v">K1</td></tr>
+        <tr><td class="k">PW</td><td class="v">K2</td></tr>
+        <tr><td class="k">Fold</td><td class="v">K3</td></tr>
+        <tr><td class="k">Octave</td><td class="v">K4</td></tr>
+        <tr><td class="k">Osc 2 level</td><td class="v">K5</td></tr>
+      </table>
+      <table>
+        <caption>Filter &mdash; page 4</caption>
+        <tr><td class="k">Cutoff</td><td class="v">K1</td></tr>
+        <tr><td class="k">Reso</td><td class="v">K2</td></tr>
+        <tr><td class="k">Env Amt</td><td class="v">K3</td></tr>
+        <tr><td class="k">Keytrack</td><td class="v">K4</td></tr>
+        <tr><td class="k">Filter Attack</td><td class="v">K5</td></tr>
+        <tr><td class="k">Filter Decay</td><td class="v">K6</td></tr>
+        <tr><td class="k">Filter Sustain</td><td class="v">K7</td></tr>
+        <tr><td class="k">Filter Release</td><td class="v">K8</td></tr>
+      </table>
+      <table>
+        <caption>Amp Env &mdash; page 5</caption>
+        <tr><td class="k">Attack</td><td class="v">K1</td></tr>
+        <tr><td class="k">Decay</td><td class="v">K2</td></tr>
+        <tr><td class="k">Sustain</td><td class="v">K3</td></tr>
+        <tr><td class="k">Release</td><td class="v">K4</td></tr>
+        <tr><td class="k">Velocity</td><td class="v">K5</td></tr>
+      </table>
+      <table>
+        <caption>LFO &mdash; page 6</caption>
+        <tr><td class="k">LFO1 Rate</td><td class="v">K1</td></tr>
+        <tr><td class="k">LFO1 Wave</td><td class="v">K2</td></tr>
+        <tr><td class="k">LFO2 Rate</td><td class="v">K3</td></tr>
+        <tr><td class="k">LFO2 Wave</td><td class="v">K4</td></tr>
+        <tr><td class="k">Sync</td><td class="v">K5</td></tr>
+      </table>
+      <table>
+        <caption>S&amp;H &mdash; page 7</caption>
+        <tr><td class="k">Rate</td><td class="v">K1</td></tr>
+        <tr><td class="k">Source</td><td class="v">K2</td></tr>
+        <tr><td class="k">Slew</td><td class="v">K3</td></tr>
+        <tr><td class="k">S&amp;H Noise</td><td class="v">K4</td></tr>
+        <tr><td class="k">Clock Env</td><td class="v">K5</td></tr>
+        <tr><td class="k">Amount</td><td class="v">K6</td></tr>
+      </table>
+      <table>
+        <caption>Mod 1&ndash;2 &mdash; page 8</caption>
+        <tr><td class="k">S1 Src</td><td class="v">K1</td></tr>
+        <tr><td class="k">S1 Dst</td><td class="v">K2</td></tr>
+        <tr><td class="k">S1 Dep</td><td class="v">K3</td></tr>
+        <tr><td class="k">S2 Src</td><td class="v">K4</td></tr>
+        <tr><td class="k">S2 Dst</td><td class="v">K5</td></tr>
+        <tr><td class="k">S2 Dep</td><td class="v">K6</td></tr>
+      </table>
+      <table>
+        <caption>Mod 3&ndash;4 &mdash; page 9</caption>
+        <tr><td class="k">S3 Src</td><td class="v">K1</td></tr>
+        <tr><td class="k">S3 Dst</td><td class="v">K2</td></tr>
+        <tr><td class="k">S3 Dep</td><td class="v">K3</td></tr>
+        <tr><td class="k">S4 Src</td><td class="v">K4</td></tr>
+        <tr><td class="k">S4 Dst</td><td class="v">K5</td></tr>
+        <tr><td class="k">S4 Dep</td><td class="v">K6</td></tr>
+      </table>
+      <table>
+        <caption>Mod 5&ndash;6 &mdash; page 10</caption>
+        <tr><td class="k">S5 Src</td><td class="v">K1</td></tr>
+        <tr><td class="k">S5 Dst</td><td class="v">K2</td></tr>
+        <tr><td class="k">S5 Dep</td><td class="v">K3</td></tr>
+        <tr><td class="k">S6 Src</td><td class="v">K4</td></tr>
+        <tr><td class="k">S6 Dst</td><td class="v">K5</td></tr>
+        <tr><td class="k">S6 Dep</td><td class="v">K6</td></tr>
+      </table>
+    </div>
+    <p class="panel-note">Cell order and page groupings come from the module's own ui_hierarchy. Pages hold at most eight cells; a page with fewer leaves the rest dark.</p>
+  </section>
 
   <section class="entry" id="voice">
     <div class="entry-head"><span class="model">DS8-01</span><h2 class="entry-title">The voice</h2></div>
@@ -147,7 +259,7 @@
   <section class="chart" id="matrix">
     <div class="wrap">
       <h2>The matrix</h2>
-      <p class="lede">Six slots, any source to any destination. Every slot offers the same ten sources and the same seven destinations, and depth is bipolar, so a negative depth inverts the movement.</p>
+      <p class="lede">Six slots, any source to any destination, on pages 8 to 10. Every slot offers the same ten sources and the same seven destinations, and depth is bipolar, so a negative depth inverts the movement.</p>
       <div class="decks">
         <table>
           <caption>Sources &mdash; ten</caption>
@@ -167,12 +279,12 @@
           <caption>Destinations &mdash; seven the engine reads</caption>
           <tr><th>Destination</th><th>Range</th></tr>
           <tr><td class="k">LP Cutoff</td><td class="v">the ladder</td></tr>
+          <tr><td class="k">Cutoff 2</td><td class="v">the second band</td></tr>
           <tr><td class="k">Resonance</td><td class="v">the ladder</td></tr>
           <tr><td class="k">Pitch</td><td class="v">both oscillators</td></tr>
           <tr><td class="k">Pulse Width</td><td class="v">the pulse shapes</td></tr>
-          <tr><td class="k">Fold</td><td class="v">the wavefolder</td></tr>
           <tr><td class="k">VCA</td><td class="v">voice level</td></tr>
-          <tr><td class="k">Cutoff 2</td><td class="v">the second band</td></tr>
+          <tr><td class="k">Fold</td><td class="v">the wavefolder</td></tr>
         </table>
       </div>
       <p style="color:var(--grey);max-width:62ch;margin-top:16px">Depth is bipolar, &minus;1 to +1, so a negative depth inverts the movement. <b>Pressure is not routed for you:</b> set a slot&rsquo;s source to Pressure and its destination to LP Cutoff, and leaning into one pad opens that note&rsquo;s filter and leaves the others alone.</p>
@@ -185,40 +297,26 @@
       <p class="lede">Sixty parameters across ten pages. Every control is reachable: each has a page to live on and a setter the host can drive.</p>
       <div class="decks">
         <table>
-          <caption>Deck A &mdash; the root page</caption>
+          <caption>Continuous &mdash; the great majority</caption>
           <tr><th>Control</th><th>Range</th></tr>
-          <tr><td class="k">LP Cutoff</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Resonance</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Osc 1</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Osc 2</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Noise</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Sub</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Volume</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Mono/Poly</td><td class="v">Poly &middot; Mono</td></tr>
+          <tr><td class="k">Cutoff, Resonance</td><td class="v">0 &hellip; 1</td></tr>
+          <tr><td class="k">Levels &mdash; osc, sub, noise, volume</td><td class="v">0 &hellip; 1</td></tr>
+          <tr><td class="k">Fold, PW</td><td class="v">0 &hellip; 1, &minus;0.25 &hellip; 0.25</td></tr>
+          <tr><td class="k">Envelopes, contour</td><td class="v">0 &hellip; 1</td></tr>
+          <tr><td class="k">LFO and S&amp;H rates</td><td class="v">0 &hellip; 1, mapped</td></tr>
+          <tr><td class="k">Slot depth</td><td class="v">&minus;1 &hellip; +1</td></tr>
         </table>
         <table>
-          <caption>Deck B &mdash; oscillators</caption>
-          <tr><th>Control</th><th>Range</th></tr>
+          <caption>Stepped &mdash; the enums</caption>
+          <tr><th>Control</th><th>Options</th></tr>
           <tr><td class="k">Wave</td><td class="v">Pulse &middot; Pulse 25 &middot; Saw &middot; Triangle &middot; Sine</td></tr>
-          <tr><td class="k">PW</td><td class="v">&minus;0.25 &hellip; 0.25</td></tr>
-          <tr><td class="k">Fold</td><td class="v">0 &hellip; 1</td></tr>
-          <tr><td class="k">Octave</td><td class="v">&minus;2 &hellip; +2</td></tr>
-        </table>
-        <table>
-          <caption>Deck C &mdash; contour</caption>
-          <tr><th>Control</th><th>Range</th></tr>
-          <tr><td class="k">Filter envelope</td><td class="v">attack &hellip; release, 0 &hellip; 1</td></tr>
-          <tr><td class="k">Amp envelope</td><td class="v">attack &hellip; release, 0 &hellip; 1</td></tr>
-          <tr><td class="k">Velocity</td><td class="v">0 &hellip; 1</td></tr>
-        </table>
-        <table>
-          <caption>Deck D &mdash; modulation</caption>
-          <tr><th>Control</th><th>Range</th></tr>
-          <tr><td class="k">LFO Rate</td><td class="v">0 &hellip; 1, both LFOs</td></tr>
-          <tr><td class="k">LFO Wave</td><td class="v">stepped selector</td></tr>
-          <tr><td class="k">S&amp;H Rate</td><td class="v">0.2 &hellip; 100 Hz</td></tr>
-          <tr><td class="k">S&amp;H Noise</td><td class="v">White &middot; Pink &middot; Low</td></tr>
-          <tr><td class="k">Six slots</td><td class="v">src &middot; dst &middot; depth</td></tr>
+          <tr><td class="k">Octave</td><td class="v">&minus;2 &middot; &minus;1 &middot; Unison &middot; +1 &middot; +2</td></tr>
+          <tr><td class="k">LFO Wave</td><td class="v">Sine &middot; Tri &middot; Saw &middot; Square &middot; Random</td></tr>
+          <tr><td class="k">S&amp;H Src</td><td class="v">Noise &middot; LFO 2</td></tr>
+          <tr><td class="k">S&amp;H Noise</td><td class="v">Low &middot; Pink &middot; White</td></tr>
+          <tr><td class="k">Sync, Clock Env</td><td class="v">Off &middot; On</td></tr>
+          <tr><td class="k">Mono/Poly</td><td class="v">Poly &middot; Mono</td></tr>
+          <tr><td class="k">Slot src and dst</td><td class="v">ten sources &middot; seven destinations</td></tr>
         </table>
       </div>
     </div>
@@ -252,6 +350,6 @@
   </section>
 </div>
 
-<footer><div class="wrap row"><span>MOON DS800 · four-voice polysynth</span><span>Moongriffin · DS8 · v0.1.8</span></div></footer>
+<footer><div class="wrap row2"><span>MOON DS800 · four-voice polysynth</span><span>Moongriffin · DS8 · v0.1.8</span></div></footer>
 </body>
 </html>
