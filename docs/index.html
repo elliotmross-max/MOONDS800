@@ -1,130 +1,281 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MOON DS800 · Moongriffin</title>
-<meta name="description" content="A four-voice analogue polysynth with five sound sources per voice: two oscillators each feeding a triangle wavefolder and a symmetry stage, plus a ring modulator, a sub oscillator and noise.">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOON DS800 — Instrument No. 2</title>
+<meta name="description" content="A four-voice analogue polysynth: two oscillators with triangle wavefolders, a sub oscillator, noise, one resonant ladder filter and a six-slot modulation matrix. Instrument No. 2 of the Moongriffin catalogue.">
+<link rel="icon" href="img/icon-panel.png">
+<style>
+  :root {
+    --void:   #0a0806;
+    --slate:  #12100c;
+    --stone:  #1a1712;
+    --rust:   #b8542a;
+    --amber:  #e8a33d;
+    --ink:    #ece7de;
+    --grey:   #938b7d;
+    --rule:   #2b251c;
+    --serif:  'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans:   -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --mono:   ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  .plinth { position: relative; min-height: 92vh; display: flex; align-items: flex-end; background: url('img/alien.png') center 34% / cover no-repeat, var(--void); border-bottom: 1px solid var(--rule); }
+  .plinth::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(10,8,6,.90) 0%, rgba(10,8,6,.30) 42%, rgba(10,8,6,.97) 100%); }
+  .plinth-inner { position: relative; z-index: 2; padding: 0 28px 72px; width: 100%; max-width: 1080px; margin: 0 auto; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--rust); display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .eyebrow::after { content: ''; height: 1px; flex: 1; background: linear-gradient(to right, var(--rust), transparent); }
+  h1.wordmark { font-family: var(--serif); font-weight: 400; margin: 0; font-size: clamp(44px, 11vw, 128px); line-height: .9; color: #f6f0e6; text-shadow: 0 0 60px rgba(184,84,42,.22); }
+  .subtitle { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 2.4vw, 24px); color: var(--amber); margin: 22px 0 0; max-width: 36ch; }
+  .plinth-meta { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 40px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
+  .plinth-meta b { color: var(--ink); font-weight: 500; }
+
+  .marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
+  .marks a { display: block; background: var(--void); padding: 26px 8px; text-align: center; text-decoration: none; transition: background .25s ease; }
+  .marks a:hover { background: var(--stone); }
+  .marks img { width: 52px; height: 52px; object-fit: contain; filter: invert(1) sepia(.6) saturate(3.4) hue-rotate(-18deg); opacity: .8; }
+  .marks span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); margin-top: 14px; }
+
+  .contents { padding: 64px 0 40px; border-bottom: 1px solid var(--rule); }
+  .contents h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); font-weight: 400; margin: 0 0 26px; }
+  .contents ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+  .contents li { counter-increment: c; border-top: 1px solid var(--rule); }
+  .contents a { display: flex; align-items: baseline; gap: 20px; padding: 15px 0; color: var(--ink); text-decoration: none; }
+  .contents a:hover .t { color: var(--amber); }
+  .contents a::before { content: counter(c, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--rust); min-width: 26px; }
+  .contents .t { font-family: var(--serif); font-size: 21px; }
+  .contents .dots { flex: 1; border-bottom: 1px dotted var(--rule); transform: translateY(-4px); }
+  .contents .pg { font-family: var(--mono); font-size: 11px; color: var(--grey); }
+
+  section.entry { padding: 76px 0; border-bottom: 1px solid var(--rule); }
+  section.entry:nth-of-type(even) { background: var(--slate); }
+  .entry-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+  .model { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--rust); }
+  h2.entry-title { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0; color: #f6f0e6; }
+  .entry-claim { font-family: var(--serif); font-style: italic; color: var(--amber); font-size: 19px; margin: 6px 0 30px; }
+  .plate { display: grid; grid-template-columns: 1.1fr 1fr; gap: 46px; align-items: start; }
+  @media (max-width: 780px) { .plate { grid-template-columns: 1fr; gap: 30px; } }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; background: #fff; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 18px; filter: contrast(1.05); }
+  figcaption { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin-top: 14px; display: flex; gap: 14px; }
+  figcaption b { color: var(--rust); font-weight: 500; }
+  figcaption .n { margin-left: auto; }
+  p { margin: 0 0 18px; }
+  .spec { border-top: 1px solid var(--rule); margin-top: 26px; }
+  .spec div { display: flex; gap: 20px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .spec dt { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); min-width: 132px; }
+  .spec dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  .chart { padding: 80px 0; background: var(--stone); }
+  .chart h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 10px; color: #f6f0e6; }
+  .chart .lede { color: var(--grey); max-width: 62ch; margin-bottom: 34px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  caption { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); padding: 30px 0 12px; }
+  th, td { text-align: left; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--grey); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 10.5px; }
+  td.k { color: var(--amber); white-space: nowrap; }
+  td.v { color: var(--ink); }
+  td.p { color: var(--rust); }
+
+  .manual { padding: 80px 0; text-align: center; }
+  .manual h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 12px; color: #f6f0e6; }
+  .manual p { color: var(--grey); max-width: 58ch; margin: 0 auto 30px; }
+  .cta { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn { font-family: var(--mono); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--void); background: var(--rust); padding: 15px 26px; text-decoration: none; border: 1px solid var(--rust); }
+  .btn.ghost { background: transparent; color: var(--rust); }
+  .btn:hover { background: var(--amber); border-color: var(--amber); color: var(--void); }
+
+  footer { padding: 56px 0 76px; border-top: 1px solid var(--rule); color: var(--grey); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
+  a { color: inherit; }
+</style>
 </head>
 <body>
-<header class="masthead"><div class="wrap">
-  <p class="eyebrow">Moongriffin · polysynth</p>
-  <h1>MOON DS800</h1>
-  <p class="model"><b>DS8 · v0.1.4</b><span>Moongriffin</span></p>
-</div></header>
-<main class="wrap">
-  <p class="lede">A four-voice analogue polysynth with five sound sources per voice: two oscillators each feeding a triangle wavefolder and a symmetry stage, plus a ring modulator, a sub oscillator and noise.</p>
-  <div class="cols"><p>Each key responds to pressure on its own, so leaning into one pad opens that note's filter and leaves the others untouched. The ring modulator sits between the folders and the voice sum, and Pan, Symmetry and Ring are reached from the modulation matrix rather than from the panel.</p><p>Six modulation slots take any source to any destination, with two free-running LFOs and a stepped sample-and-hold alongside them.</p></div>
-  <nav class="toc" aria-label="Contents"><ol>
-    <li><a href="#s1">The Filter</a></li>
-    <li><a href="#s2">Oscillator 1</a></li>
-    <li><a href="#s3">Oscillator 2</a></li>
-    <li><a href="#s4">The Mixer</a></li>
-    <li><a href="#s5">Filter Envelope</a></li>
-    <li><a href="#s6">Amp Envelope</a></li>
-    <li><a href="#s7">The LFOs</a></li>
-    <li><a href="#s8">Sample &amp; Hold</a></li>
-    <li><a href="#s9">Modulation</a></li>
-    <li><a href="#s10">What is not on the panel</a></li>
-    <li><a href="#s11">The voice</a></li>
-  </ol></nav>
 
-  <h2 id="s1">The Filter</h2>
-  <div class="cols"><p>One resonant ladder filter, and nothing else. There is no highpass and no mode switch; cutoff and resonance here are the whole of it. The filter envelope and key tracking that move it live on the next page.</p></div>
-  <table><caption>The Filter</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">LP Cutoff</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Resonance</td><td class="r">0–1</td></tr>
-  </tbody></table>
+<header class="plinth">
+  <div class="plinth-inner">
+    <div class="eyebrow">Instrument No. 2 &nbsp;·&nbsp; Four voices, five sources</div>
+    <h1 class="wordmark">Moon DS800</h1>
+    <p class="subtitle">Two oscillators into their folders, one resonant ladder, and a matrix that reaches what the panel cannot.</p>
+    <div class="plinth-meta">
+      <span>Voices <b>4</b></span>
+      <span>Parameters <b>60</b></span>
+      <span>Slot <b>Sound Generator</b></span>
+      <span>Version <b>0.1.8</b></span>
+    </div>
+  </div>
+</header>
 
-  <h2 id="s2">Oscillator 1</h2>
-  <div class="cols"><p>The first of two oscillators. Its wave feeds a triangle wavefolder, and the symmetry stage that shapes its harmonic edge is a modulation destination rather than a knob. Pulse width is bipolar, so it opens either side of square.</p></div>
-  <table><caption>Oscillator 1</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">Osc 1 Level</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Wave 1</td><td class="r">Pulse · Pulse 25 · Saw · Triangle · Sine</td></tr>
-    <tr><td class="k">PW 1</td><td class="r">−0.25 – 0.25</td></tr>
-    <tr><td class="k">Fold 1</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Oct 1</td><td class="r">−2 Octave · −1 Octave · Unison · +1 Octave · +2 Octave</td></tr>
-  </tbody></table>
+<nav class="marks">
+  <a href="#voice"><img src="img/alien.png" alt=""><span>I · The voice</span></a>
+  <a href="#filter"><img src="img/icon-panel.png" alt=""><span>II · The filter</span></a>
+  <a href="#matrix"><img src="img/icon-panel.png" alt=""><span>III · Matrix</span></a>
+  <a href="#data"><img src="img/collage.png" alt=""><span>IV · Data</span></a>
+</nav>
 
-  <h2 id="s3">Oscillator 2</h2>
-  <div class="cols"><p>The second oscillator, built like the first. The ring modulator sits after both folders, so either oscillator can drive it.</p></div>
-  <table><caption>Oscillator 2</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">Osc 2 Level</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Wave 2</td><td class="r">Pulse · Pulse 25 · Saw · Triangle · Sine</td></tr>
-    <tr><td class="k">PW 2</td><td class="r">−0.25 – 0.25</td></tr>
-    <tr><td class="k">Fold 2</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Oct 2</td><td class="r">−2 Octave · −1 Octave · Unison · +1 Octave · +2 Octave</td></tr>
-  </tbody></table>
+<div class="wrap">
+  <section class="contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#voice"><span class="t">The voice</span><span class="dots"></span><span class="pg">p. 01</span></a></li>
+      <li><a href="#filter"><span class="t">The filter</span><span class="dots"></span><span class="pg">p. 02</span></a></li>
+      <li><a href="#matrix"><span class="t">The matrix</span><span class="dots"></span><span class="pg">p. 03</span></a></li>
+      <li><a href="#data"><span class="t">Specification</span><span class="dots"></span><span class="pg">p. 04</span></a></li>
+      <li><a href="#rigging"><span class="t">Rigging</span><span class="dots"></span><span class="pg">p. 05</span></a></li>
+    </ol>
+  </section>
 
-  <h2 id="s4">The Mixer</h2>
-  <div class="cols"><p>Five sources per voice meet here: two oscillators, a sub oscillator, noise and the ring stage. Volume sets the voice's output level, and Mono/Poly decides how the four voices respond.</p></div>
-  <table><caption>The Mixer</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">Noise</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Sub Level</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Volume</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Mono/Poly</td><td class="r">Poly · Mono</td></tr>
-  </tbody></table>
+  <section class="entry" id="voice">
+    <div class="entry-head"><span class="model">DS8-01</span><h2 class="entry-title">The voice</h2></div>
+    <p class="entry-claim">Fold adds harmonics. A filter can only take them away.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/alien.png" alt="Ancient-futurist apparatus: a face, a monolith, a coil.">
+        <figcaption><b>Plate I</b> The four voices<span class="n">fig. 1</span></figcaption>
+      </figure>
+      <div>
+        <p>Four voices, each with five sound sources of its own: two oscillators, a sub oscillator, noise, and the wavefolder products. <b>Two oscillators</b> each feed a <b>triangle wavefolder</b>. That is the whole reason the folder is a sound source rather than another filter setting &mdash; a filter cannot bring back harmonics a folder has added.</p>
+        <p><b>A sub oscillator</b> an octave below osc 1, and <b>noise</b> with Low, Pink and White settings. <b>Four or six stages</b> of fold are reachable through the matrix rather than from the panel.</p>
+        <p>Voices are panned across the stereo field on a linear law, so a matrix slot aimed at Pan moves a voice. <b>Mono/Poly</b> on the root page is last-note priority in Mono.</p>
+        <dl class="spec">
+          <div><dt>Voices</dt><dd>4</dd></div>
+          <div><dt>Oscillators</dt><dd>2, each with a folder</dd></div>
+          <div><dt>Sources</dt><dd>osc &middot; osc &middot; sub &middot; noise &middot; ring product</dd></div>
+          <div><dt>Polyphony</dt><dd>Poly &middot; Mono</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
 
-  <h2 id="s5">Filter Envelope</h2>
-  <div class="cols"><p>The filter carries its own envelope, separate from the amplifier's. Env Amt sets how far it travels; Keytrack sets how much the played note moves the cutoff.</p></div>
-  <table><caption>Filter Envelope</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">Env Amt</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Keytrack</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Filter Attack</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Filter Decay</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Filter Sustain</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Filter Release</td><td class="r">0–1</td></tr>
-  </tbody></table>
+  <section class="entry" id="filter">
+    <div class="entry-head"><span class="model">DS8-02</span><h2 class="entry-title">The filter</h2></div>
+    <p class="entry-claim">One resonant ladder, and nothing else.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/icon-panel.png" alt="The Occult Icon Panel with its four symbol plates.">
+        <figcaption><b>Plate II</b> The panel and its marks<span class="n">fig. 2</span></figcaption>
+      </figure>
+      <div>
+        <p>A single resonant lowpass ladder filter per voice, with its own contour and key tracking. <b>There is no highpass and no filter mode switch</b>; cutoff and resonance are the whole of it.</p>
+        <p>The filter envelope starts at zero, so the filter is still until you raise Env Amount and let the cutoff move with each note. Key tracking is separate, and sets how much the played note moves the cutoff.</p>
+        <dl class="spec">
+          <div><dt>Type</dt><dd>lowpass ladder, resonant</dd></div>
+          <div><dt>Mode switch</dt><dd>none</dd></div>
+          <div><dt>Contour</dt><dd>Env Amt &middot; Keytrack</dd></div>
+          <div><dt>Attack</dt><dd>0 at rest</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
 
-  <h2 id="s6">Amp Envelope</h2>
-  <div class="cols"><p>The amplifier envelope, with Velocity setting how much of your playing strength reaches it.</p></div>
-  <table><caption>Amp Envelope</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">Attack</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Decay</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Sustain</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Release</td><td class="r">0–1</td></tr>
-    <tr><td class="k">Velocity</td><td class="r">0–1</td></tr>
-  </tbody></table>
+  <section class="chart" id="matrix">
+    <div class="wrap">
+      <h2>The matrix</h2>
+      <p class="lede">Six slots, any source to any destination. Every slot offers the same ten sources and the same seven destinations, and depth is bipolar, so a negative depth inverts the movement.</p>
+      <table>
+        <caption>Sources &mdash; ten</caption>
+        <tr><th>Position</th><th>Source</th><th>What it is</th></tr>
+        <tr><td class="p">1</td><td class="k">LFO 1</td><td class="v">free-running</td></tr>
+        <tr><td class="p">2</td><td class="k">LFO 2</td><td class="v">free-running</td></tr>
+        <tr><td class="p">3</td><td class="k">S&amp;H</td><td class="v">stepped, 0.2&ndash;100 Hz clock</td></tr>
+        <tr><td class="p">4</td><td class="k">Clock</td><td class="v">the S&amp;H clock itself</td></tr>
+        <tr><td class="p">5</td><td class="k">Amp Env</td><td class="v">per voice</td></tr>
+        <tr><td class="p">6</td><td class="k">Filter Env</td><td class="v">per voice</td></tr>
+        <tr><td class="p">7</td><td class="k">Osc 2</td><td class="v">at audio rate</td></tr>
+        <tr><td class="p">8</td><td class="k">Noise</td><td class="v">the noise source</td></tr>
+        <tr><td class="p">9</td><td class="k">Keytrack</td><td class="v">key position</td></tr>
+        <tr><td class="p">10</td><td class="k">Pressure</td><td class="v">per key</td></tr>
+      </table>
+      <table>
+        <caption>Destinations &mdash; seven the engine reads</caption>
+        <tr><th>Position</th><th>Destination</th><th>Range</th></tr>
+        <tr><td class="p">1</td><td class="k">LP Cutoff</td><td class="v">the ladder</td></tr>
+        <tr><td class="p">2</td><td class="k">Resonance</td><td class="v">the ladder</td></tr>
+        <tr><td class="p">3</td><td class="k">Pitch</td><td class="v">both oscillators</td></tr>
+        <tr><td class="p">4</td><td class="k">Pulse Width</td><td class="v">the pulse shapes</td></tr>
+        <tr><td class="p">5</td><td class="k">Fold</td><td class="v">the wavefolder</td></tr>
+        <tr><td class="p">6</td><td class="k">VCA</td><td class="v">voice level</td></tr>
+        <tr><td class="p">7</td><td class="k">Cutoff 2</td><td class="v">the second band</td></tr>
+      </table>
+      <p style="margin-top:28px;color:var(--grey);max-width:62ch">A slot&rsquo;s Depth is bipolar, &minus;1 to +1, so a negative depth inverts the movement: a sweep opens as the LFO falls rather than as it rises.</p>
+      <p style="color:var(--grey);max-width:62ch"><b>Pressure is not routed for you.</b> Set a slot&rsquo;s source to Pressure and its destination to LP Cutoff, and leaning into one pad opens that note&rsquo;s filter and leaves the others alone. There is no fixed routing, so a default patch is unaffected.</p>
+    </div>
+  </section>
 
-  <h2 id="s7">The LFOs</h2>
-  <div class="cols"><p>Two free-running LFOs, each with a rate and a wave. Sync locks them to the host clock.</p></div>
-  <table><caption>The LFOs</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">LFO1 Rate</td><td class="r">0.0–1.0</td></tr>
-    <tr><td class="k">LFO1 Wave</td><td class="r">Sine · Tri · Saw · Square · Random</td></tr>
-    <tr><td class="k">LFO2 Rate</td><td class="r">0.0–1.0</td></tr>
-    <tr><td class="k">LFO2 Wave</td><td class="r">Sine · Tri · Saw · Square · Random</td></tr>
-    <tr><td class="k">Sync</td><td class="r">Off · On</td></tr>
-  </tbody></table>
+  <section class="chart" id="data" style="background:var(--slate)">
+    <div class="wrap">
+      <h2>Specification</h2>
+      <p class="lede">Sixty parameters across ten pages. Every control is reachable: each has a page to live on and a setter the host can drive.</p>
+      <table>
+        <caption>Deck A &mdash; the root page</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">filter_cutoff</td><td class="v">LP Cutoff</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">filter_resonance</td><td class="v">Resonance</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">osc1_lvl</td><td class="v">Osc 1</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">osc2_lvl</td><td class="v">Osc 2</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">noise_lvl</td><td class="v">Noise</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">sub_lvl</td><td class="v">Sub</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">volume</td><td class="v">Volume</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">play_mode</td><td class="v">Mono/Poly</td><td class="v">Poly &middot; Mono</td></tr>
+      </table>
+      <table>
+        <caption>Deck B &mdash; oscillators</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">wave1 / wave2</td><td class="v">Wave</td><td class="v">Pulse &middot; Pulse 25 &middot; Saw &middot; Triangle &middot; Sine</td></tr>
+        <tr><td class="k">pw1 / pw2</td><td class="v">PW</td><td class="v">&minus;0.25 &hellip; 0.25</td></tr>
+        <tr><td class="k">fold1 / fold2</td><td class="v">Fold</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">oct1 / oct2</td><td class="v">Octave</td><td class="v">&minus;2 &hellip; +2</td></tr>
+      </table>
+      <table>
+        <caption>Deck C &mdash; contour</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">fenv_attack &hellip; release</td><td class="v">Filter envelope</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">env_attack &hellip; release</td><td class="v">Amp envelope</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">vel_env</td><td class="v">Velocity</td><td class="v">0 &hellip; 1</td></tr>
+      </table>
+      <table>
+        <caption>Deck D &mdash; modulation</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">lfo1_rate / lfo2_rate</td><td class="v">LFO Rate</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">lfo1_shape / lfo2_shape</td><td class="v">LFO Wave</td><td class="v">stepped selector</td></tr>
+        <tr><td class="k">sh_rate</td><td class="v">S&amp;H Rate</td><td class="v">0.2 &hellip; 100 Hz</td></tr>
+        <tr><td class="k">noise_colour</td><td class="v">S&amp;H Noise</td><td class="v">White &middot; Pink &middot; Low</td></tr>
+        <tr><td class="k">mod1_src &hellip; mod6_depth</td><td class="v">Six slots</td><td class="v">src &middot; dst &middot; depth</td></tr>
+      </table>
+    </div>
+  </section>
 
-  <h2 id="s8">Sample &amp; Hold</h2>
-  <div class="cols"><p>A stepped sample-and-hold on a clock from 0.2 to 100 Hz, with slew to soften its steps and a choice of noise colour.</p></div>
-  <table><caption>Sample &amp; Hold</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">S&amp;H Rate</td><td class="r">0.0–1.0</td></tr>
-    <tr><td class="k">S&amp;H Src</td><td class="r">Noise · LFO 2</td></tr>
-    <tr><td class="k">Slew</td><td class="r">0–1</td></tr>
-    <tr><td class="k">S&amp;H Noise</td><td class="r">White · Pink · LFO</td></tr>
-    <tr><td class="k">Clock Env</td><td class="r">Off · On</td></tr>
-    <tr><td class="k">S&amp;H Amt</td><td class="r">0–1</td></tr>
-  </tbody></table>
+  <div class="wrap">
+    <section class="chart" id="rigging" style="background:transparent">
+      <div class="wrap" style="padding:0">
+        <h2>Rigging</h2>
+        <p class="lede">The tarball&rsquo;s top level is <b>moonds800/</b>, and it carries the binary, the manifest, the help file and the licence. Extract it into the folder <i>above</i> the module folder, not into the module folder itself.</p>
+        <table>
+          <caption>Install</caption>
+          <tr><th>Step</th><th>Command</th></tr>
+          <tr><td class="k">copy</td><td class="v">scp moonds800-module.tar.gz ableton@move.local:/data/UserData/</td></tr>
+          <tr><td class="k">extract</td><td class="v">tar -xzf &hellip; -C /data/UserData/schwung/modules/sound_generators/</td></tr>
+          <tr><td class="k">then</td><td class="v">reboot, and add MOON DS800 to a Signal Chain slot</td></tr>
+        </table>
+      </div>
+    </section>
+  </div>
 
-  <h2 id="s9">Modulation</h2>
-  <div class="cols"><p>Six slots, any source to any destination, and every slot offers the same ten sources and eleven destinations. Depth is bipolar, from −1 to +1, so a negative depth inverts the modulation: a sweep opens as the LFO falls rather than as it rises.</p></div>
-  <table><caption>Modulation</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
-    <tr><td class="k">Source</td><td class="r">None · LFO 1 · LFO 2 · S&amp;H · Clock · Amp Env · Filter Env · Osc 2 · Pressure · Keytrack</td></tr>
-    <tr><td class="k">Destination</td><td class="r">None · LP Cutoff · Cutoff 2 · Resonance · Pitch · Pulse Width · VCA · Pan · Fold · Symmetry · Ring</td></tr>
-    <tr><td class="k">Depth</td><td class="r">−1 – +1</td></tr>
-  </tbody></table>
-  <div class="callout"><p>Pan, Symmetry and Ring appear here and nowhere else. They are destinations, not knobs, so a source has to be aimed at one before it moves.</p></div>
+  <section class="manual">
+    <h2>The manual</h2>
+    <p>What the instrument is, the ten pages, the six-slot matrix, and five minutes to get started.</p>
+    <div class="cta">
+      <a class="btn" href="MOONDS800-manual.pdf">Read the manual</a>
+      <a class="btn ghost" href="https://github.com/elliotmross-max/MOONDS800/releases/latest">Latest release</a>
+    </div>
+  </section>
+</div>
 
-  <h2 id="s10">What is not on the panel</h2>
-  <div class="cols"><p>There is no highpass filter, no filter mode switch, and no separate knob for Pan, Symmetry or Ring. Those three are modulation destinations, reached from the Mod page. If a screenshot shows knobs named after a highpass, those are this module's own filter controls renamed by the host.</p></div>
-
-  <h2 id="s11">The voice</h2>
-  <div class="cols"><p>Two oscillators run into their folders, then into the ring stage, then into the ladder filter and the amplifier. The filter is a single Moog ladder; there is no second filter and no mode switch.</p></div>
-
-  <figure class="plate"><img src="plates/pyramid-eye.png" alt="A pyramid beneath an eye, drawn as a plate"><figcaption>Plate · the Moongriffin mark</figcaption></figure>
-</main>
-<footer><div class="wrap foot"><span>MOON DS800 · four-voice polysynth</span><span>Moongriffin · DS8 · v0.1.4</span></div></footer>
+<footer><div class="wrap row"><span>MOON DS800 · four-voice polysynth</span><span>Moongriffin · DS8 · v0.1.8</span></div></footer>
 </body>
 </html>
