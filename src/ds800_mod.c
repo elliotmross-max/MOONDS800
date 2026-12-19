@@ -33,10 +33,7 @@ const char *const ds800_mod_dest_names[DS800_DST_COUNT] = {
     "Pitch",
     "Pulse Width",
     "VCA",
-    "Pan",
-    "Fold",
-    "Symmetry",
-    "Ring"
+    "Fold"
 };
 
 /* ---------------------------------------------------------------------------

@@ -71,13 +71,10 @@ typedef enum {
     DS800_DST_PITCH,
     DS800_DST_PULSEWIDTH,
     DS800_DST_VCA,
-    DS800_DST_PAN,
     /* Buchla Easel timbre, reachable from the matrix: stepping the fold from
      * the sample & hold is the most useful thing a module with a folder can
-     * do, and it is why these are destinations and not just knobs. */
+     * do, and it is why this is a destination and not just a knob. */
     DS800_DST_FOLD,
-    DS800_DST_SYMMETRY,
-    DS800_DST_RING,
     DS800_DST_COUNT
 } ds800_mod_dest_t;
 

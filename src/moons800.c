@@ -150,11 +150,6 @@ static double wave_sample(uint8_t shape, double phase, double pw)
  * 0 this is transparent and the instrument sounds exactly as it did before the
  * folder existed.
  *
- * `sym` offsets the fold point, which is what makes the two halves of the wave
- * fold by different amounts -- the asymmetry is the point, and it is why the
- * control is called Symmetry rather than Bias. CAPPED here as well as in the
- * parameter layer: the matrix can reach Symmetry as a destination, so a limit
- * enforced only at the knob would not hold.
  */
 static inline double fold_sample(double x, double depth)
 {
@@ -291,12 +286,7 @@ static void refresh_voice(ds800_voice_t *v, const ds800_t *s)
         v->fold[o] = (double)s->fold_sel[o];
     }
 
-    /* The ring lives PER VOICE because the render loop runs per voice, but the
-     * knobs are on the instance. Copy them here, on a parameter change. */
 }
-
-/* The internal ring carrier's per-sample increment. Recomputing this is a
- * divide, so it is done here on a parameter change, never in the loop. */
 
 static void mark_all_dirty(ds800_t *s)
 {
@@ -325,8 +315,6 @@ int ds800_build_tables(ds800_t *s, double sample_rate, double base_hz)
         s->sub_lvl[o]     = 0.0f;
         s->fold_sel[o]    = 0.0f;   /* folder off: transparent, as before */
     }
-
-    /* --- ring modulator --------------------------------------------- */
 
     s->filter_cutoff    = 0.75f;
     s->filter_resonance = 0.25f;

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOON DS800 · Moongriffin</title>
+<meta name="description" content="A four-voice analogue polysynth with five sound sources per voice: two oscillators each feeding a triangle wavefolder and a symmetry stage, plus a ring modulator, a sub oscillator and noise.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <p class="eyebrow">Moongriffin · polysynth</p>
+  <h1>MOON DS800</h1>
+  <p class="model"><b>DS8 · v0.1.4</b><span>Moongriffin</span></p>
+</div></header>
+<main class="wrap">
+  <p class="lede">A four-voice analogue polysynth with five sound sources per voice: two oscillators each feeding a triangle wavefolder and a symmetry stage, plus a ring modulator, a sub oscillator and noise.</p>
+  <div class="cols"><p>Each key responds to pressure on its own, so leaning into one pad opens that note's filter and leaves the others untouched. The ring modulator sits between the folders and the voice sum, and Pan, Symmetry and Ring are reached from the modulation matrix rather than from the panel.</p><p>Six modulation slots take any source to any destination, with two free-running LFOs and a stepped sample-and-hold alongside them.</p></div>
+  <nav class="toc" aria-label="Contents"><ol>
+    <li><a href="#s1">The Filter</a></li>
+    <li><a href="#s2">Oscillator 1</a></li>
+    <li><a href="#s3">Oscillator 2</a></li>
+    <li><a href="#s4">The Mixer</a></li>
+    <li><a href="#s5">Filter Envelope</a></li>
+    <li><a href="#s6">Amp Envelope</a></li>
+    <li><a href="#s7">The LFOs</a></li>
+    <li><a href="#s8">Sample &amp; Hold</a></li>
+    <li><a href="#s9">Modulation</a></li>
+    <li><a href="#s10">What is not on the panel</a></li>
+    <li><a href="#s11">The voice</a></li>
+  </ol></nav>
+
+  <h2 id="s1">The Filter</h2>
+  <div class="cols"><p>One resonant ladder filter, and nothing else. There is no highpass and no mode switch; cutoff and resonance here are the whole of it. The filter envelope and key tracking that move it live on the next page.</p></div>
+  <table><caption>The Filter</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">LP Cutoff</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Resonance</td><td class="r">0–1</td></tr>
+  </tbody></table>
+
+  <h2 id="s2">Oscillator 1</h2>
+  <div class="cols"><p>The first of two oscillators. Its wave feeds a triangle wavefolder, and the symmetry stage that shapes its harmonic edge is a modulation destination rather than a knob. Pulse width is bipolar, so it opens either side of square.</p></div>
+  <table><caption>Oscillator 1</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">Osc 1 Level</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Wave 1</td><td class="r">Pulse · Pulse 25 · Saw · Triangle · Sine</td></tr>
+    <tr><td class="k">PW 1</td><td class="r">−0.25 – 0.25</td></tr>
+    <tr><td class="k">Fold 1</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Oct 1</td><td class="r">−2 Octave · −1 Octave · Unison · +1 Octave · +2 Octave</td></tr>
+  </tbody></table>
+
+  <h2 id="s3">Oscillator 2</h2>
+  <div class="cols"><p>The second oscillator, built like the first. The ring modulator sits after both folders, so either oscillator can drive it.</p></div>
+  <table><caption>Oscillator 2</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">Osc 2 Level</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Wave 2</td><td class="r">Pulse · Pulse 25 · Saw · Triangle · Sine</td></tr>
+    <tr><td class="k">PW 2</td><td class="r">−0.25 – 0.25</td></tr>
+    <tr><td class="k">Fold 2</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Oct 2</td><td class="r">−2 Octave · −1 Octave · Unison · +1 Octave · +2 Octave</td></tr>
+  </tbody></table>
+
+  <h2 id="s4">The Mixer</h2>
+  <div class="cols"><p>Five sources per voice meet here: two oscillators, a sub oscillator, noise and the ring stage. Volume sets the voice's output level, and Mono/Poly decides how the four voices respond.</p></div>
+  <table><caption>The Mixer</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">Noise</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Sub Level</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Volume</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Mono/Poly</td><td class="r">Poly · Mono</td></tr>
+  </tbody></table>
+
+  <h2 id="s5">Filter Envelope</h2>
+  <div class="cols"><p>The filter carries its own envelope, separate from the amplifier's. Env Amt sets how far it travels; Keytrack sets how much the played note moves the cutoff.</p></div>
+  <table><caption>Filter Envelope</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">Env Amt</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Keytrack</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Filter Attack</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Filter Decay</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Filter Sustain</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Filter Release</td><td class="r">0–1</td></tr>
+  </tbody></table>
+
+  <h2 id="s6">Amp Envelope</h2>
+  <div class="cols"><p>The amplifier envelope, with Velocity setting how much of your playing strength reaches it.</p></div>
+  <table><caption>Amp Envelope</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">Attack</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Decay</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Sustain</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Release</td><td class="r">0–1</td></tr>
+    <tr><td class="k">Velocity</td><td class="r">0–1</td></tr>
+  </tbody></table>
+
+  <h2 id="s7">The LFOs</h2>
+  <div class="cols"><p>Two free-running LFOs, each with a rate and a wave. Sync locks them to the host clock.</p></div>
+  <table><caption>The LFOs</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">LFO1 Rate</td><td class="r">0.0–1.0</td></tr>
+    <tr><td class="k">LFO1 Wave</td><td class="r">Sine · Tri · Saw · Square · Random</td></tr>
+    <tr><td class="k">LFO2 Rate</td><td class="r">0.0–1.0</td></tr>
+    <tr><td class="k">LFO2 Wave</td><td class="r">Sine · Tri · Saw · Square · Random</td></tr>
+    <tr><td class="k">Sync</td><td class="r">Off · On</td></tr>
+  </tbody></table>
+
+  <h2 id="s8">Sample &amp; Hold</h2>
+  <div class="cols"><p>A stepped sample-and-hold on a clock from 0.2 to 100 Hz, with slew to soften its steps and a choice of noise colour.</p></div>
+  <table><caption>Sample &amp; Hold</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">S&amp;H Rate</td><td class="r">0.0–1.0</td></tr>
+    <tr><td class="k">S&amp;H Src</td><td class="r">Noise · LFO 2</td></tr>
+    <tr><td class="k">Slew</td><td class="r">0–1</td></tr>
+    <tr><td class="k">S&amp;H Noise</td><td class="r">White · Pink · LFO</td></tr>
+    <tr><td class="k">Clock Env</td><td class="r">Off · On</td></tr>
+    <tr><td class="k">S&amp;H Amt</td><td class="r">0–1</td></tr>
+  </tbody></table>
+
+  <h2 id="s9">Modulation</h2>
+  <div class="cols"><p>Six slots, any source to any destination, and every slot offers the same ten sources and eleven destinations. Depth is bipolar, from −1 to +1, so a negative depth inverts the modulation: a sweep opens as the LFO falls rather than as it rises.</p></div>
+  <table><caption>Modulation</caption><thead><tr><th>Control</th><th class="r">Range or options</th></tr></thead><tbody>
+    <tr><td class="k">Source</td><td class="r">None · LFO 1 · LFO 2 · S&amp;H · Clock · Amp Env · Filter Env · Osc 2 · Pressure · Keytrack</td></tr>
+    <tr><td class="k">Destination</td><td class="r">None · LP Cutoff · Cutoff 2 · Resonance · Pitch · Pulse Width · VCA · Pan · Fold · Symmetry · Ring</td></tr>
+    <tr><td class="k">Depth</td><td class="r">−1 – +1</td></tr>
+  </tbody></table>
+  <div class="callout"><p>Pan, Symmetry and Ring appear here and nowhere else. They are destinations, not knobs, so a source has to be aimed at one before it moves.</p></div>
+
+  <h2 id="s10">What is not on the panel</h2>
+  <div class="cols"><p>There is no highpass filter, no filter mode switch, and no separate knob for Pan, Symmetry or Ring. Those three are modulation destinations, reached from the Mod page. If a screenshot shows knobs named after a highpass, those are this module's own filter controls renamed by the host.</p></div>
+
+  <h2 id="s11">The voice</h2>
+  <div class="cols"><p>Two oscillators run into their folders, then into the ring stage, then into the ladder filter and the amplifier. The filter is a single Moog ladder; there is no second filter and no mode switch.</p></div>
+
+  <figure class="plate"><img src="plates/pyramid-eye.png" alt="A pyramid beneath an eye, drawn as a plate"><figcaption>Plate · the Moongriffin mark</figcaption></figure>
+</main>
+<footer><div class="wrap foot"><span>MOON DS800 · four-voice polysynth</span><span>Moongriffin · DS8 · v0.1.4</span></div></footer>
+</body>
+</html>

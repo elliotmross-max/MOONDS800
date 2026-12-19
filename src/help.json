@@ -14,8 +14,7 @@
         "harmonics; a filter can",
         "only take them away.",
         "",
-        "Plus a ring modulator,",
-        "a sub oscillator an",
+        "A sub oscillator an",
         "octave below osc 1, and",
         "noise."
       ]
@@ -81,9 +80,7 @@
             "Destinations include",
             "cutoff, resonance,",
             "pitch, pulse width,",
-            "level, pan, fold,",
-            "symmetry and ring",
-            "depth."
+            "level and fold depth."
           ]
         },
         {
