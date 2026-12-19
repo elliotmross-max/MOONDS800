@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOON DS800 — Instrument No. 2</title>
 <meta name="description" content="A four-voice analogue polysynth: two oscillators with triangle wavefolders, a sub oscillator, noise, one resonant ladder filter and a six-slot modulation matrix. Instrument No. 2 of the Moongriffin catalogue.">
-<link rel="icon" href="img/icon-panel.png">
 <style>
   :root {
     --void:   #0a0806;
     --slate:  #12100c;
     --stone:  #1a1712;
-    --rust:   #b8542a;
-    --amber:  #e8a33d;
-    --ink:    #ece7de;
-    --grey:   #938b7d;
-    --rule:   #2b251c;
+    --rust:   #c85f31;
+    --amber:  #ffc247;
+    --ink:    #efebe3;
+    --grey:   #a9a091;
+    --rule:   #322b20;
     --serif:  'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
     --sans:   -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
     --mono:   ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -23,25 +22,18 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 28px; }
 
-  .plinth { position: relative; min-height: 92vh; display: flex; align-items: flex-end; background: url('img/alien.png') center 34% / cover no-repeat, var(--void); border-bottom: 1px solid var(--rule); }
-  .plinth::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(10,8,6,.90) 0%, rgba(10,8,6,.30) 42%, rgba(10,8,6,.97) 100%); }
-  .plinth-inner { position: relative; z-index: 2; padding: 0 28px 72px; width: 100%; max-width: 1080px; margin: 0 auto; }
+  .plinth { padding: 96px 0 64px; border-bottom: 1px solid var(--rule); }
+  .plinth-inner { width: 100%; max-width: 940px; margin: 0 auto; padding: 0 28px; }
   .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--rust); display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
   .eyebrow::after { content: ''; height: 1px; flex: 1; background: linear-gradient(to right, var(--rust), transparent); }
-  h1.wordmark { font-family: var(--serif); font-weight: 400; margin: 0; font-size: clamp(44px, 11vw, 128px); line-height: .9; color: #f6f0e6; text-shadow: 0 0 60px rgba(184,84,42,.22); }
+  h1.wordmark { font-family: var(--serif); font-weight: 400; margin: 0; font-size: clamp(44px, 10vw, 112px); line-height: .92; color: #f8f4ea; }
   .subtitle { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 2.4vw, 24px); color: var(--amber); margin: 22px 0 0; max-width: 36ch; }
   .plinth-meta { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 40px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
   .plinth-meta b { color: var(--ink); font-weight: 500; }
 
-  .marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
-  .marks a { display: block; background: var(--void); padding: 26px 8px; text-align: center; text-decoration: none; transition: background .25s ease; }
-  .marks a:hover { background: var(--stone); }
-  .marks img { width: 52px; height: 52px; object-fit: contain; filter: invert(1) sepia(.6) saturate(3.4) hue-rotate(-18deg); opacity: .8; }
-  .marks span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); margin-top: 14px; }
-
-  .contents { padding: 64px 0 40px; border-bottom: 1px solid var(--rule); }
+  .contents { padding: 56px 0 36px; border-bottom: 1px solid var(--rule); }
   .contents h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); font-weight: 400; margin: 0 0 26px; }
   .contents ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
   .contents li { counter-increment: c; border-top: 1px solid var(--rule); }
@@ -52,27 +44,20 @@
   .contents .dots { flex: 1; border-bottom: 1px dotted var(--rule); transform: translateY(-4px); }
   .contents .pg { font-family: var(--mono); font-size: 11px; color: var(--grey); }
 
-  section.entry { padding: 76px 0; border-bottom: 1px solid var(--rule); }
+  section.entry { padding: 64px 0; border-bottom: 1px solid var(--rule); }
   section.entry:nth-of-type(even) { background: var(--slate); }
   .entry-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
   .model { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--rust); }
-  h2.entry-title { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0; color: #f6f0e6; }
+  h2.entry-title { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0; color: #f8f4ea; }
   .entry-claim { font-family: var(--serif); font-style: italic; color: var(--amber); font-size: 19px; margin: 6px 0 30px; }
-  .plate { display: grid; grid-template-columns: 1.1fr 1fr; gap: 46px; align-items: start; }
-  @media (max-width: 780px) { .plate { grid-template-columns: 1fr; gap: 30px; } }
-  figure { margin: 0; }
-  figure img { width: 100%; height: auto; display: block; background: #fff; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 18px; filter: contrast(1.05); }
-  figcaption { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin-top: 14px; display: flex; gap: 14px; }
-  figcaption b { color: var(--rust); font-weight: 500; }
-  figcaption .n { margin-left: auto; }
-  p { margin: 0 0 18px; }
-  .spec { border-top: 1px solid var(--rule); margin-top: 26px; }
+  p { margin: 0 0 18px; max-width: 68ch; }
+  .spec { border-top: 1px solid var(--rule); margin-top: 26px; max-width: 68ch; }
   .spec div { display: flex; gap: 20px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
   .spec dt { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); min-width: 132px; }
   .spec dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); }
 
-  .chart { padding: 80px 0; background: var(--stone); }
-  .chart h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 10px; color: #f6f0e6; }
+  .chart { padding: 72px 0; background: var(--stone); }
+  .chart h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 10px; color: #f8f4ea; }
   .chart .lede { color: var(--grey); max-width: 62ch; margin-bottom: 34px; }
   table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
   caption { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); padding: 30px 0 12px; }
@@ -82,13 +67,13 @@
   td.v { color: var(--ink); }
   td.p { color: var(--rust); }
 
-  .manual { padding: 80px 0; text-align: center; }
-  .manual h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 12px; color: #f6f0e6; }
+  .manual { padding: 72px 0; text-align: center; }
+  .manual h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 12px; color: #f8f4ea; }
   .manual p { color: var(--grey); max-width: 58ch; margin: 0 auto 30px; }
   .cta { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .btn { font-family: var(--mono); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--void); background: var(--rust); padding: 15px 26px; text-decoration: none; border: 1px solid var(--rust); }
-  .btn.ghost { background: transparent; color: var(--rust); }
-  .btn:hover { background: var(--amber); border-color: var(--amber); color: var(--void); }
+  .btn { font-family: var(--mono); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--void); background: var(--amber); padding: 15px 26px; text-decoration: none; border: 1px solid var(--amber); }
+  .btn.ghost { background: transparent; color: var(--amber); }
+  .btn:hover { background: var(--rust); border-color: var(--rust); color: #fff; }
 
   footer { padding: 56px 0 76px; border-top: 1px solid var(--rule); color: var(--grey); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
   footer .row { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
@@ -111,13 +96,6 @@
   </div>
 </header>
 
-<nav class="marks">
-  <a href="#voice"><img src="img/alien.png" alt=""><span>I · The voice</span></a>
-  <a href="#filter"><img src="img/icon-panel.png" alt=""><span>II · The filter</span></a>
-  <a href="#matrix"><img src="img/icon-panel.png" alt=""><span>III · Matrix</span></a>
-  <a href="#data"><img src="img/collage.png" alt=""><span>IV · Data</span></a>
-</nav>
-
 <div class="wrap">
   <section class="contents">
     <h2>Contents</h2>
@@ -133,44 +111,28 @@
   <section class="entry" id="voice">
     <div class="entry-head"><span class="model">DS8-01</span><h2 class="entry-title">The voice</h2></div>
     <p class="entry-claim">Fold adds harmonics. A filter can only take them away.</p>
-    <div class="plate">
-      <figure>
-        <img src="img/alien.png" alt="Ancient-futurist apparatus: a face, a monolith, a coil.">
-        <figcaption><b>Plate I</b> The four voices<span class="n">fig. 1</span></figcaption>
-      </figure>
-      <div>
-        <p>Four voices, each with five sound sources of its own: two oscillators, a sub oscillator, noise, and the wavefolder products. <b>Two oscillators</b> each feed a <b>triangle wavefolder</b>. That is the whole reason the folder is a sound source rather than another filter setting &mdash; a filter cannot bring back harmonics a folder has added.</p>
-        <p><b>A sub oscillator</b> an octave below osc 1, and <b>noise</b> with Low, Pink and White settings. <b>Four or six stages</b> of fold are reachable through the matrix rather than from the panel.</p>
-        <p>Voices are panned across the stereo field on a linear law, so a matrix slot aimed at Pan moves a voice. <b>Mono/Poly</b> on the root page is last-note priority in Mono.</p>
-        <dl class="spec">
-          <div><dt>Voices</dt><dd>4</dd></div>
-          <div><dt>Oscillators</dt><dd>2, each with a folder</dd></div>
-          <div><dt>Sources</dt><dd>osc &middot; osc &middot; sub &middot; noise &middot; ring product</dd></div>
-          <div><dt>Polyphony</dt><dd>Poly &middot; Mono</dd></div>
-        </dl>
-      </div>
-    </div>
+    <p>Four voices, each with five sound sources of its own: two oscillators, a sub oscillator, noise, and the wavefolder products. <b>Two oscillators</b> each feed a <b>triangle wavefolder</b>. That is the whole reason the folder is a sound source rather than another filter setting &mdash; a filter cannot bring back harmonics a folder has added.</p>
+    <p><b>A sub oscillator</b> an octave below osc 1, and <b>noise</b> with Low, Pink and White settings.</p>
+    <p>Voices are panned across the stereo field on a linear law, so a matrix slot aimed at Pan moves a voice. <b>Mono/Poly</b> on the root page is last-note priority in Mono.</p>
+    <dl class="spec">
+      <div><dt>Voices</dt><dd>4</dd></div>
+      <div><dt>Oscillators</dt><dd>2, each with a folder</dd></div>
+      <div><dt>Sources</dt><dd>osc &middot; osc &middot; sub &middot; noise &middot; ring product</dd></div>
+      <div><dt>Polyphony</dt><dd>Poly &middot; Mono</dd></div>
+    </dl>
   </section>
 
   <section class="entry" id="filter">
     <div class="entry-head"><span class="model">DS8-02</span><h2 class="entry-title">The filter</h2></div>
     <p class="entry-claim">One resonant ladder, and nothing else.</p>
-    <div class="plate">
-      <figure>
-        <img src="img/icon-panel.png" alt="The Occult Icon Panel with its four symbol plates.">
-        <figcaption><b>Plate II</b> The panel and its marks<span class="n">fig. 2</span></figcaption>
-      </figure>
-      <div>
-        <p>A single resonant lowpass ladder filter per voice, with its own contour and key tracking. <b>There is no highpass and no filter mode switch</b>; cutoff and resonance are the whole of it.</p>
-        <p>The filter envelope starts at zero, so the filter is still until you raise Env Amount and let the cutoff move with each note. Key tracking is separate, and sets how much the played note moves the cutoff.</p>
-        <dl class="spec">
-          <div><dt>Type</dt><dd>lowpass ladder, resonant</dd></div>
-          <div><dt>Mode switch</dt><dd>none</dd></div>
-          <div><dt>Contour</dt><dd>Env Amt &middot; Keytrack</dd></div>
-          <div><dt>Attack</dt><dd>0 at rest</dd></div>
-        </dl>
-      </div>
-    </div>
+    <p>A single resonant lowpass ladder filter per voice, with its own contour and key tracking. <b>There is no highpass and no filter mode switch</b>; cutoff and resonance are the whole of it.</p>
+    <p>The filter envelope starts at zero, so the filter is still until you raise Env Amount and let the cutoff move with each note. Key tracking is separate, and sets how much the played note moves the cutoff.</p>
+    <dl class="spec">
+      <div><dt>Type</dt><dd>lowpass ladder, resonant</dd></div>
+      <div><dt>Mode switch</dt><dd>none</dd></div>
+      <div><dt>Contour</dt><dd>Env Amt &middot; Keytrack</dd></div>
+      <div><dt>Attack</dt><dd>0 at rest</dd></div>
+    </dl>
   </section>
 
   <section class="chart" id="matrix">
@@ -252,7 +214,7 @@
 
   <div class="wrap">
     <section class="chart" id="rigging" style="background:transparent">
-      <div class="wrap" style="padding:0">
+      <div style="padding:0">
         <h2>Rigging</h2>
         <p class="lede">The tarball&rsquo;s top level is <b>moonds800/</b>, and it carries the binary, the manifest, the help file and the licence. Extract it into the folder <i>above</i> the module folder, not into the module folder itself.</p>
         <table>
