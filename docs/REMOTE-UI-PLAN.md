@@ -116,3 +116,12 @@ The current source in `elliotmross-max/schwung` confirms that the first custom p
 ## Next implementation step
 
 Build the PHANTOM MATRIX custom panel first as the shared visual/interaction reference. Once the browser shell and parameter adapter are proven on-device, port the reusable patterns to this DS800 panel, with DS800-specific oscillator/folder/filter/modulation views. Keep the panel's CSS and JavaScript self-contained in the module package.
+
+
+## Visual identity
+
+Follow the shared portfolio direction in the PHANTOM MATRIX development plan: an original vintage hi-fi / analog synthesizer catalogue aesthetic inspired by the visual craft of classic Pioneer and Technics brochures and Moog / ARP instrument manuals. Do not copy product logos, trademark graphics, or proprietary layouts.
+
+For MOON DS800, art direction should feel like a premium late-1970s / early-1980s polyphonic synthesizer: brushed silver or warm champagne panel surfaces, charcoal inset control fields, restrained amber indicators, crisp engraved-style legends, calibrated rotary controls, and clear technical typography. Use the layout and visual hierarchy of an elegant instrument manual, with carefully annotated oscillator, filter, envelope, and modulation sections.
+
+Keep the DS800's identity distinct from PHANTOM MATRIX. Share interaction primitives and accessibility standards, not an identical color scheme or skin. Every control must map to a real parameter; every live display must be backed by actual DSP data. Provide matching manual pages with signal-flow diagrams, control callouts, specifications, and clear operation instructions.
