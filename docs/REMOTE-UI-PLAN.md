@@ -95,3 +95,24 @@ The README records stale test expectations for several parameter ranges, wavefor
 - Browser close, reload, and network loss do not affect audio.
 - No unverified protocol, dummy control, or fake telemetry.
 - Desktop and on-device browser behavior is tested on the documented Schwung version.
+
+
+## Verified Schwung custom-panel contract
+
+The current source in `elliotmross-max/schwung` confirms that the first custom panel needs no new host endpoint:
+
+- Ship `web_ui.html` at the root of the installed `moonds800` module directory.
+- The manager discovers it during slot subscription and embeds it in the Remote UI page through the module-assets route.
+- Include `/static/schwung-remote-api.js` in the panel.
+- In embedded mode use the injected `window.schwungRemote` API: `getParam`, `setParam`, `onParamChange`, `getHierarchy`, `getChainParams`, and `resubscribe`.
+- Use the component-prefixed parameter keys supplied by the manager (normally `synth:<parameter-key>`). Do not create a direct WebSocket connection from an embedded module page.
+- `getChainParams()` and `getHierarchy()` are the authoritative runtime metadata. The UI should render from those values and fail visibly but gracefully if metadata is unavailable.
+- Parameter writes are sent through the host; updates arrive through `onParamChange`. Keep local controls optimistic but reconcile them with host updates.
+- Optional non-cell telemetry is carried through declared `viz.extra_keys` / `extra_keys` entries in `chain_params`. Current manager code caps each declaration at four distinct keys and the union at sixteen per component, with throttled refresh. This is not a waveform/audio streaming channel.
+- The public iframe API has no generic preset-list/save methods. Preset support must be implemented only if the DS800's actual parameter schema exposes a tested preset operation.
+
+**Host source inspected:** `schwung-manager/main.go`, `schwung-manager/remote_ui.go`, `schwung-manager/static/schwung-remote-api.js`, `schwung-manager/templates/remote_ui.html`. This verifies current Schwung source, not the version installed on the user's Move.
+
+## Next implementation step
+
+Build the PHANTOM MATRIX custom panel first as the shared visual/interaction reference. Once the browser shell and parameter adapter are proven on-device, port the reusable patterns to this DS800 panel, with DS800-specific oscillator/folder/filter/modulation views. Keep the panel's CSS and JavaScript self-contained in the module package.
