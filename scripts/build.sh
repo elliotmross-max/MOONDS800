@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export COPYFILE_DISABLE=1   # keep macOS "._" files out of the package
 IMAGE="${DSM_BUILD_IMAGE:-dsm-builder}"
 CROSS="${CROSS_PREFIX:-aarch64-linux-gnu-}"
 VERSION="$(python3 -c 'import json;print(json.load(open("module.json"))["version"])')"

@@ -16,24 +16,18 @@ pages, the six-slot matrix, and five minutes to get started.
 Four voices, each with five sound sources and its own filter:
 
 ```
-  ┌── osc 1 ──► wavefolder ──┐
-  │                          ├──► ring ──► mixer ──► ladder filter ──► VCA ──► pan ──► out
-  └── osc 2 ──► wavefolder ──┘              ▲
-          sub oscillator ────────────────────┤
-          noise ─────────────────────────────┘
+  osc 1 + sub ──► wavefolder ──┐
+                               ├──► mixer ──► ladder filter ──► VCA ──► out (mono)
+  osc 2 + sub ──► wavefolder ──┘     ▲
+                          noise ─────┘
 ```
 
 **Two oscillators**, each with a **triangle wavefolder**. Fold adds harmonics; a
 filter can only take them away. That is the whole reason the folder is a sound
-source rather than another filter setting. Each folder has its own **Symmetry**,
-which offsets the fold point so the two halves of the wave fold by different
-amounts.
+source rather than another filter setting.
 
-**A ring modulator** multiplies the two folded oscillators, which is why it sits
-after the folder: it modulates folded material rather than the other way round.
-
-**A sub oscillator** an octave below osc 1, and **noise** with Low, Pink
-and White settings.
+**A sub oscillator** an octave below each oscillator, sharing one level, and
+**noise** with White, Pink and Low settings.
 
 **One resonant lowpass ladder filter** per voice, with its own contour and key
 tracking. There is no highpass and no filter mode switch.
@@ -45,12 +39,11 @@ no fixed routing, so a default patch is unaffected.
 
 **Six modulation slots**, any source to any destination. Sources: two
 free-running LFOs, a stepped sample and hold on its own 0.2–100 Hz clock, the
-clock itself, both envelopes, osc 2 at audio rate, the noise source, key
-position, and per-key pressure. Destinations: LP cutoff, resonance, pitch, pulse
-width, VCA, **pan**, fold, **symmetry** and **ring**.
+clock itself, both envelopes, osc 2 at audio rate, key position, and per-key
+pressure. Destinations: LP cutoff, cutoff 2 (a second route to the same filter),
+resonance, pitch, pulse width, VCA and fold.
 
-**Voices are panned** across the stereo field. Pan is a linear law: at centre a
-voice sits between the two channels, and a matrix slot aimed at Pan moves it.
+**Sync** restarts both LFOs with every new note.
 
 ## Installing on Move
 
@@ -74,13 +67,10 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
    destination to **LP Cutoff**, and turn its depth up. Hold two pads at different
    pressures: each note brightens independently. This is the instrument's centre.
 3. Turn **Fold** up on either oscillator. At 0 the wave is clean; past halfway
-   it becomes a ragged harmonic cluster. Aim another slot at **Symmetry** and
-   the fold moves off centre — the two halves of the wave stop matching.
+   it becomes a ragged harmonic cluster.
 4. Set a matrix slot's source to **S&H** and its destination to **Fold**. The
    tone steps in rhythm with the sample and hold clock.
-5. Aim a slot at **Ring** and turn the depth up. The two oscillators multiply,
-   and the voice gains a metallic edge that no filter setting will give you.
-6. **Mono/Poly** on the root page: Mono is last-note priority, and releasing the
+5. **Mono/Poly** on the root page: Mono is last-note priority, and releasing the
    top note falls back to a held one.
 
 ## Pages
@@ -88,9 +78,9 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
 | Page | Knobs |
 |---|---|
 | **Root** | LP Cutoff · Resonance · Osc 1 · Osc 2 · Noise · Sub · Volume · Mono/Poly |
-| **Osc 1** | Wave · PW · Fold · Octave |
-| **Osc 2** | Wave · PW · Fold · Octave |
-| **Filter** | Env Amount · Keytrack · Filter Attack · Decay · Sustain · Release |
+| **Osc 1** | Wave · PW · Fold · Octave · Level |
+| **Osc 2** | Wave · PW · Fold · Octave · Level |
+| **Filter** | Cutoff · Resonance · Env Amount · Keytrack · Attack · Decay · Sustain · Release |
 | **Amp Env** | Attack · Decay · Sustain · Release · Velocity |
 | **LFO** | LFO1 Rate · LFO1 Wave · LFO2 Rate · LFO2 Wave · Sync |
 | **S&H** | Rate · Source · Slew · Noise · Clock Env · Amount |
@@ -100,11 +90,6 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
 
 A page holds at most eight knobs. That is the host grid, not a limitation of
 the instrument.
-
-**Symmetry, Ring and Pan have no knobs of their own.** They are matrix
-destinations: reach them from a modulation slot's Destination list, and set how
-far the slot moves them with its Depth. At zero depth each is transparent — the
-dry oscillator sum, the mono field, and an unfolded fold point.
 
 ## Parameters — 60
 
@@ -117,22 +102,20 @@ showing a number.
 ## Files
 
 ```
-src/moons800.c                  the engine: oscillators, folders, ring, filter
+src/moons800.c                  the engine: oscillators, folders, filter, voices
 src/moons800.h                  engine types, ladder coefficients, voice structs
 src/ds800_lfo.c / .h            the two LFOs
 src/ds800_sh.c / .h             sample and hold and its clock
 src/ds800_mod.c / .h            the modulation matrix
 src/moons800_meta.h             chain_params and ui_hierarchy
 src/moons800_all_meta.h         the merged pages; must stay identical in content
-src/moons800_mod_meta.h         the matrix declarations
 src/schwung_moons800.c          the plugin wrapper
-src/test_params.c               the parameter tests
+tests/test_engine.c             the tests (parameters, voices, sound)
 module.json                     the manifest
 scripts/{build,install,test}.sh build, deploy, verify
 vendor/schwung/plugin_api_v1.h  Schwung's header, vendored
 docs/MOONDS800-manual.pdf       the manual
 docs/index.html                 the catalogue page
-tools/build_manual.py           rebuilds the manual
 ```
 
 ## Build and test
@@ -160,10 +143,9 @@ module appears in the menu and the slot stays empty:
 - `module.json` declares `"dsp": "dsp.so"`, `"api_version": 2`, and a
   `capabilities` block containing `"chainable": true`.
 - The binary is named `dsp.so` inside the package.
-- The package is **flat**: `dsp.so` and `module.json` at the tarball root,
-  extracted straight into the module folder. Wrapping them in a
-  `moonds800/` directory and extracting into the parent nests them one level
-  too deep and the module never loads.
+- The package's top level is `moonds800/`, extracted into the folder **above**
+  the module folder. Extracted into the module folder itself, everything nests
+  one level too deep and the module never loads.
 
 ### The engine is built in `create_instance`, not on a worker
 
@@ -202,23 +184,11 @@ a long release is never cut short by the next note.
 The engine works in float stereo and knows nothing about the host. The wrapper
 clips and converts to interleaved int16 once, at the boundary.
 
-### Pan is linear, not constant-power
-
-`lp = 0.5 + 0.5 * pan`, `rp = 1 - lp`, two multiplies. Constant-power panning
-needs `sin`/`cos` or a lookup table per voice per sample, and this engine's rule
-is no transcendentals and no divide inside the render loop. A voice's position
-is fixed rather than swept, so the 3 dB middle isn't heard as a level change.
-
 ## Known open items
 
-- **The test sweep still expects three things the manifest no longer declares.**
-  `lfo2_rate` and `sh_rate` are checked against 0–4 where the manifest says
-  0–1; `wave1`/`wave2` against 0–3 where the waveforms list five options; and
-  `sub_osc`, `sub1_lvl`, `sub2_lvl`, `sym1`, `sym2`, `ring_level`, `ring_src`,
-  `ring_pitch` are swept although none is a manifest key. The engine is right;
-  the expectations are stale.
-- **Symmetry, Ring and Pan are matrix-only.** They have no knobs, by design, so
-  a patch that doesn't route them sounds exactly as it did before they existed.
+- **The PDF manual is older than the engine.** It still describes a ring
+  modulator, symmetry and panning, none of which the instrument has, and the
+  script that builds it is not in this repository.
 - **The cutoff knob graphic can disagree with its readout.** The readout comes
   from the plugin and is correct; the knob graphic is drawn from the automation
   lane, which overlays the parameter. A base-value table in the wrapper keeps
