@@ -13,9 +13,12 @@
  *   Once per sample per voice, into a single summed value per destination --
  *   never per slot at the point of use. The render loop reads
  *
- *       double mod_cut = ds800_mod_sum(&v->mod, DS800_DST_CUTOFF_LP, ...);
+ *       double mod[DS800_DST_COUNT] = { 0 };
+ *       ds800_mod_run(route, n, &in, mod);
  *
- *   and adds it. Six multiply-accumulates is nothing next to the filters.
+ *   and then mod[DS800_DST_CUTOFF_LP] and the rest are ready. `route` holds
+ *   only the slots that do something, compiled once per block, so an idle
+ *   matrix costs nothing and a busy one costs a multiply-add per slot.
  *
  * WHY THERE ARE NO FUNCTION POINTERS
  *   An indirect call per slot per voice per sample is 24 calls per sample at
@@ -121,10 +124,16 @@ int  ds800_mod_set(ds800_mod_t *m, int slot, ds800_mod_source_t src,
 /* Read one source's current value. Pure switch, no state. */
 double ds800_mod_source_value(const ds800_mod_inputs_t *in, uint8_t src);
 
-/* Sum every slot aimed at `dst`. Returns the total, which the caller scales
- * by its own units -- this is a -1..1 signal space, not Hz or volts. */
-double ds800_mod_sum(const ds800_mod_t *m, const ds800_mod_inputs_t *in,
-                     uint8_t dst);
+/* Copy the slots that do something into `route` (room for DS800_MOD_SLOTS),
+ * in slot order. Returns how many, and ORs (1u << src) into *sources for each
+ * source they read. Call once per block. */
+int ds800_mod_compile(const ds800_mod_t *m, ds800_mod_slot_t *route,
+                      unsigned *sources);
+
+/* Add every compiled route into out[dst], which the caller has zeroed and
+ * then scales by its own units -- this is a -1..1 signal space, not Hz. */
+void ds800_mod_run(const ds800_mod_slot_t *route, int n,
+                   const ds800_mod_inputs_t *in, double *out);
 
 #ifdef __cplusplus
 }

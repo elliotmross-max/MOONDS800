@@ -73,10 +73,8 @@ int ds800_mod_set(ds800_mod_t *m, int slot, ds800_mod_source_t src,
  * A switch. Every case is one array member read; nothing here has state.
  * ------------------------------------------------------------------------ */
 
-double ds800_mod_source_value(const ds800_mod_inputs_t *in, uint8_t src)
+static inline double source_value(const ds800_mod_inputs_t *in, uint8_t src)
 {
-    if (!in) return 0.0;
-
     switch (src) {
     case DS800_SRC_LFO1:      return in->lfo1;
     case DS800_SRC_LFO2:      return in->lfo2;
@@ -92,31 +90,38 @@ double ds800_mod_source_value(const ds800_mod_inputs_t *in, uint8_t src)
     }
 }
 
+double ds800_mod_source_value(const ds800_mod_inputs_t *in, uint8_t src)
+{
+    return in ? source_value(in, src) : 0.0;
+}
+
 /* ---------------------------------------------------------------------------
- * Summing one destination
+ * Compile and run
  *
- * Six iterations at most, each a compare and a multiply-accumulate. A slot
- * whose destination does not match is skipped on the integer compare, before
- * any floating-point work.
+ * Only slots with a source, a destination and a depth are kept, so the
+ * per-sample loop never visits an empty one. Slot order is preserved.
  * ------------------------------------------------------------------------ */
 
-double ds800_mod_sum(const ds800_mod_t *m, const ds800_mod_inputs_t *in,
-                     uint8_t dst)
+int ds800_mod_compile(const ds800_mod_t *m, ds800_mod_slot_t *route,
+                      unsigned *sources)
 {
-    if (!m || !in) return 0.0;
-    if (dst == DS800_DST_NONE) return 0.0;
-
-    double total = 0.0;
-
+    int n = 0;
     for (int i = 0; i < DS800_MOD_SLOTS; i++) {
         const ds800_mod_slot_t *s = &m->slot[i];
 
-        if (s->dst != dst)      continue;   /* integer compare first */
-        if (s->src == DS800_SRC_NONE) continue;
-        if (s->depth == 0.0f)   continue;
+        if (s->dst == DS800_DST_NONE || s->dst >= DS800_DST_COUNT) continue;
+        if (s->src == DS800_SRC_NONE || s->src >= DS800_SRC_COUNT) continue;
+        if (s->depth == 0.0f) continue;
 
-        total += (double)s->depth * ds800_mod_source_value(in, s->src);
+        route[n++] = *s;
+        *sources |= 1u << s->src;
     }
+    return n;
+}
 
-    return total;
+void ds800_mod_run(const ds800_mod_slot_t *route, int n,
+                   const ds800_mod_inputs_t *in, double *out)
+{
+    for (int i = 0; i < n; i++)
+        out[route[i].dst] += (double)route[i].depth * source_value(in, route[i].src);
 }

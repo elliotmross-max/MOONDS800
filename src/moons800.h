@@ -224,6 +224,9 @@ typedef struct {
      * HP is the CS-80's 12 dB/oct SVF (unchanged). LP is the MOOG LADDER,
      * 4-pole, borrowed from charlesvestal/schwung-moog. */
     ds800_ladder_t lp;
+    ds800_ladder_coeff_t lpc;  /* coefficients for lpc_cut / lpc_res     */
+    double  lpc_cut;           /* -1 until first computed                */
+    double  lpc_res;
 
     /* --- aftertouch: this key's pressure, 0..1, and its smoothed value.
      * MIDI sends steps; the matrix must not hear them. */

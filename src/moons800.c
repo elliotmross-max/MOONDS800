@@ -34,6 +34,8 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+#define DS800_LN_1000 6.90775527898213705205
+
 /* ---------------------------------------------------------------------------
  * Tables
  * ------------------------------------------------------------------------ */
@@ -365,6 +367,7 @@ int ds800_build_tables(ds800_t *s, double sample_rate, double base_hz)
         v->env_filt.level = 0.0;
         v->env_amp.peak   = 1.0;
         v->env_filt.peak  = 1.0;
+        v->lpc_cut        = -1.0;
         refresh_voice(v, s);
     }
 
@@ -712,8 +715,9 @@ static void ladder_coeff(double cutoff01, double resonance01, double sr,
     if (cutoff01 < 0.0) cutoff01 = 0.0;
     if (cutoff01 > 1.0) cutoff01 = 1.0;
 
-    /* their mapping, exactly: 20 Hz at 0, 20 kHz at 1 */
-    double cutoff_hz = 20.0 * pow(1000.0, cutoff01);
+    /* their mapping, exactly: 20 Hz at 0, 20 kHz at 1. exp() rather than
+     * pow(1000, x): the same curve, and markedly cheaper per sample. */
+    double cutoff_hz = 20.0 * exp(cutoff01 * DS800_LN_1000);
 
     double fc = cutoff_hz / sr;
     if (fc > 0.49) fc = 0.49;
@@ -790,12 +794,26 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
      * the manual's full range and enough to go from inaudible to wide open. */
     const double ktrack = (double)s->key_track;
 
-    /* Sustain is live: turning the knob moves notes that are already held. */
+    /* Sustain is live: turning the knob moves notes that are already held.
+     * The matrix is compiled here too: parameters cannot change mid-block. */
+    ds800_mod_slot_t route[DS800_VOICES][DS800_MOD_SLOTS];
+    int      routes[DS800_VOICES];
+    unsigned sources = 0;                   /* bit per source in use */
     for (int vi = 0; vi < DS800_VOICES; vi++) {
         ds800_voice_t *v = &s->voice[vi];
         v->env_amp.sustain  = (double)s->env_sustain  * v->env_amp.peak;
         v->env_filt.sustain = (double)s->fenv_sustain * v->env_filt.peak;
+        routes[vi] = ds800_mod_compile(&v->mod, route[vi], &sources);
     }
+    const bool use_lfo1 = sources & (1u << DS800_SRC_LFO1);
+    const bool use_lfo2 = (sources & (1u << DS800_SRC_LFO2)) ||
+                          s->sh_input == DS800_SH_IN_LFO2;
+    const bool use_osc2 = sources & (1u << DS800_SRC_OSC2);
+
+    /* one pole for the mixer noise, corner set by the colour */
+    const double nz_a = (s->noise_colour == DS800_NOISE_WHITE) ? 0.9
+                      : (s->noise_colour == DS800_NOISE_PINK)  ? 0.12
+                                                               : 0.02;
 
     for (int i = 0; i < frames; i++) {
         double mix = 0.0;
@@ -853,9 +871,11 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
              * LFO 2 depending on the panel switch. Every value then goes
              * into one struct, and the matrix resolves it -- the engine
              * never walks the slots itself. */
-            bool lfo1_wrap = false, lfo2_wrap = false;
-            double lfo1_v = ds800_lfo_tick(&v->lfo1, (ds800_lfo_shape_t)s->lfo1_shape, &lfo1_wrap);
-            double lfo2_v = ds800_lfo_tick(&v->lfo2, (ds800_lfo_shape_t)s->lfo2_shape, &lfo2_wrap);
+            double lfo1_v = 0.0, lfo2_v = 0.0;
+            if (use_lfo1) lfo1_v = ds800_lfo_tick(&v->lfo1, (ds800_lfo_shape_t)s->lfo1_shape, NULL);
+            else          ds800_lfo_advance(&v->lfo1, (ds800_lfo_shape_t)s->lfo1_shape);
+            if (use_lfo2) lfo2_v = ds800_lfo_tick(&v->lfo2, (ds800_lfo_shape_t)s->lfo2_shape, NULL);
+            else          ds800_lfo_advance(&v->lfo2, (ds800_lfo_shape_t)s->lfo2_shape);
 
             double sh_v = ds800_sh_tick(&v->sh, s->sh_clock_fired,
                                         (ds800_sh_input_t)s->sh_input, lfo2_v);
@@ -867,7 +887,7 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
             min.clock     = s->sh_clock_square;
             min.env_amp   = ev;
             min.env_filt  = ef;
-            min.osc2      = wave_sample(v->wave[1], v->phase[1], v->pw[1]);
+            min.osc2      = use_osc2 ? wave_sample(v->wave[1], v->phase[1], v->pw[1]) : 0.0;
             /* This key's pressure or the channel's, whichever is more. */
             double press  = v->pressure > (double)s->pressure ? v->pressure
                                                               : (double)s->pressure;
@@ -877,20 +897,22 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
             min.keytrack  = ((double)v->note - 60.0) / 36.0;
 
             /* Every input is set by here: the matrix may read any of them. */
-            double pitch_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_PITCH);
-            double pitch_mul = 1.0 + pitch_mod * 0.25;
+            double mod[DS800_DST_COUNT] = { 0.0 };
+            ds800_mod_run(route[vi], routes[vi], &min, mod);
+
+            double pitch_mul = 1.0 + mod[DS800_DST_PITCH] * 0.25;
             if (pitch_mul < 0.01) pitch_mul = 0.01;
 
             /* Pulse-width modulation. Read once; the oscillator loop applies
              * it to the pulse shapes only, and wave_sample ignores it for the
              * other two waveforms. */
-            double pw_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_PULSEWIDTH);
+            double pw_mod = mod[DS800_DST_PULSEWIDTH];
 
             /* The Easel destinations. Read here with the others, because they
              * are CONSTANT for the whole sample across both oscillators --
              * except Fold and Symmetry, which are per oscillator and applied
              * inside the loop below. */
-            double fold_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_FOLD);
+            double fold_mod = mod[DS800_DST_FOLD];
 
             for (int o = 0; o < 2; o++) {
                 v->inc[o] = v->freq * v->oct_ratio[o] * pitch_mul / s->sample_rate;
@@ -955,10 +977,6 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
                 *rs ^= *rs << 13; *rs ^= *rs >> 17; *rs ^= *rs << 5;
                 double n = ((double)(*rs >> 8) / 8388607.5) - 1.0;
 
-                /* one pole, corner set by the colour: Low / Pink / White */
-                double nz_a = (s->noise_colour == DS800_NOISE_WHITE) ? 0.9
-                            : (s->noise_colour == DS800_NOISE_PINK)  ? 0.12
-                                                                     : 0.02;
                 v->mix_nz += nz_a * (n - v->mix_nz);
                 acc += v->mix_nz * (double)s->noise_lvl;
             }
@@ -996,26 +1014,29 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
              * makes it usable on its own. sh_amt is that path. */
             cut += (double)s->sh_amt * sh_v * 0.5;
 
-            cut += ds800_mod_sum(&v->mod, &min, DS800_DST_CUTOFF_LP) * 0.5;
-            cut += ds800_mod_sum(&v->mod, &min, DS800_DST_CUTOFF_HP) * 0.5;
+            cut += mod[DS800_DST_CUTOFF_LP] * 0.5;
+            cut += mod[DS800_DST_CUTOFF_HP] * 0.5;
 
             if (cut < 0.0) cut = 0.0;
             if (cut > 1.0) cut = 1.0;
 
-            double res_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_RESONANCE);
-            double res = (double)s->filter_resonance + res_mod;
+            double res = (double)s->filter_resonance + mod[DS800_DST_RESONANCE];
             if (res < 0.0) res = 0.0;
             if (res > 1.0) res = 1.0;
 
             /* THE MOOG LADDER, 24 dB/oct, resonance on its own feedback path
-             * so it rings the way a 2600 does. Coefficients recomputed for
-             * this sample's cutoff because the contour moves it. */
-            ds800_ladder_coeff_t lk;
-            ladder_coeff(cut, res, s->sample_rate, &lk);
-            double filtered = ladder_step(&v->lp, acc, &lk);
+             * so it rings the way a 2600 does. Coefficients follow this
+             * sample's cutoff and resonance, and are only recomputed when one
+             * of them moves. */
+            if (cut != v->lpc_cut || res != v->lpc_res) {
+                ladder_coeff(cut, res, s->sample_rate, &v->lpc);
+                v->lpc_cut = cut;
+                v->lpc_res = res;
+            }
+            double filtered = ladder_step(&v->lp, acc, &v->lpc);
 
             /* VCA modulation scales the voice's output */
-            double vca_mod = 1.0 + ds800_mod_sum(&v->mod, &min, DS800_DST_VCA);
+            double vca_mod = 1.0 + mod[DS800_DST_VCA];
             if (vca_mod < 0.0) vca_mod = 0.0;
 
             mix += filtered * ev * vca_mod;
