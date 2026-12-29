@@ -167,24 +167,29 @@ double ds800_lfo_shape_at(ds800_lfo_t *l, ds800_lfo_shape_t shape, double phase)
     }
 }
 
+/* One sample of phase; true when the cycle wrapped. */
+static inline bool step(ds800_lfo_t *l, ds800_lfo_shape_t shape)
+{
+    l->phase += l->inc;
+    if (l->phase < 1.0) return false;
+    l->phase -= 1.0;
+
+    /* RANDOM steps on the wrap -- that is what makes it musical rather than
+     * noise. */
+    if (shape == DS800_LFO_RANDOM) l->random_val = random_step(&l->rng);
+    return true;
+}
+
 double ds800_lfo_tick(ds800_lfo_t *l, ds800_lfo_shape_t shape, bool *wrapped)
 {
     if (!l) { if (wrapped) *wrapped = false; return 0.0; }
 
-    l->phase += l->inc;
-
-    bool w = false;
-    if (l->phase >= 1.0) {
-        l->phase -= 1.0;
-        w = true;
-
-        /* RANDOM steps on the wrap -- that is what makes it musical rather
-         * than noise. */
-        if (shape == DS800_LFO_RANDOM) {
-            l->random_val  = random_step(&l->rng);
-        }
-    }
-
+    bool w = step(l, shape);
     if (wrapped) *wrapped = w;
     return ds800_lfo_shape_at(l, shape, l->phase);
+}
+
+void ds800_lfo_advance(ds800_lfo_t *l, ds800_lfo_shape_t shape)
+{
+    if (l) (void)step(l, shape);
 }

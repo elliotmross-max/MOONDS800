@@ -47,8 +47,7 @@
  */
 
 #include "moons800.h"
-#include "moons800_meta.h"      /* DS800_CHAIN_PARAMS        */
-#include "moons800_mod_meta.h"  /* DS800_MOD_CHAIN_PARAMS    */
+#include "moons800_meta.h"      /* chain_params, ui_hierarchy */
 
 #include <stdlib.h>
 #include <string.h>
@@ -230,9 +229,10 @@ static void on_midi(void *instance, const uint8_t *msg, int len, int source)
         ds800_note_off(&inst->engine, msg[1]);
 
     } else if (status == 0xB0 && len >= 3 && msg[1] == 123) {
-        for (int n = 0; n < 128; n++) ds800_note_off(&inst->engine, n);
-        /* A controller that has gone quiet must not leave pressure set. */
-        ds800_set_pressure(&inst->engine, 0.0f);
+        ds800_all_notes_off(&inst->engine);
+
+    } else if (status == 0xB0 && len >= 3 && msg[1] == 120) {
+        ds800_all_sound_off(&inst->engine);
 
     } else if (status == 0xA0 && len >= 3) {
         /* Move's pads: msg[1] = note, msg[2] = that key's pressure. */
@@ -279,10 +279,12 @@ static int ds800_key_known(const ds800_instance_t *inst, const char *key)
     return base_load(inst, key, &tmp);
 }
 
+/* Only what the engine accepted is remembered, and as the engine holds it, so
+ * a read never reports an unknown key or an out-of-range value. */
 static void ds800_apply_param(ds800_instance_t *inst, const char *key, float v)
 {
-    (void)ds800_set_param(&inst->engine, key, v);
-    base_store(inst, key, v);
+    if (ds800_set_param(&inst->engine, key, v) != 0) return;
+    base_store(inst, key, ds800_get_param(&inst->engine, key));
 }
 
 /* Writes {"key":value,...} into buf. Returns length, or -1 if it won't fit. */
@@ -346,13 +348,14 @@ static void set_param(void *instance, const char *key, const char *val)
     if (!strcmp(key, "ready") || !strcmp(key, "voices") || !strcmp(key, "env_stage"))
         return;
 
-    float v = strtof(val, NULL);
-    (void)ds800_set_param(&inst->engine, key, v);
+    char *end;
+    float v = strtof(val, &end);
+    if (end == val) return;                      /* not a number */
 
     /* Remember what the knob was SET to. This is what get_param answers with,
      * so the display shows the knob's own position even while an automation
      * lane is driving the engine's value. */
-    base_store(inst, key, v);
+    ds800_apply_param(inst, key, v);
 }
 
 /* Writes into the CALLER's buffer and returns the length written. It never
@@ -392,8 +395,11 @@ static int get_param(void *instance, const char *key, char *buf, int buf_len)
         int n = snprintf(buf, (size_t)buf_len, "%d", r);
         return (n < 0 || n >= buf_len) ? -1 : n;
     }
-    if (!strcmp(key, "voices")) {
-        int n = snprintf(buf, (size_t)buf_len, "%d", DS800_VOICES);
+    if (!strcmp(key, "voices")) {                /* how many are sounding */
+        int active = 0;
+        for (int i = 0; inst && i < DS800_VOICES; i++)
+            active += inst->engine.voice[i].active;
+        int n = snprintf(buf, (size_t)buf_len, "%d", active);
         return (n < 0 || n >= buf_len) ? -1 : n;
     }
 

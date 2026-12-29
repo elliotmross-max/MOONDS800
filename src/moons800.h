@@ -147,6 +147,7 @@ typedef enum {
 typedef struct {
     double  level;
     double  sustain;
+    double  peak;          /* attack target: 1, or less for a soft key */
     uint8_t stage;
 } ds800_env_t;
 
@@ -213,10 +214,9 @@ typedef struct {
     double  pw[2];             /* pulse width offset, -0.25..+0.25       */
     double  lvl[2][2];         /* core, sub -- one sub, not two taps      */
     double  fold[2];           /* wavefolder depth, 0..1                 */
-    /* The note this voice was playing when another note STOLE it. Stealing
-     * overwrites `note`, so without this the original note's note_off finds
-     * nothing, the gate is never dropped, and the voice never reaches IDLE. */
-    int     stolen_from;
+    /* Which half of the sub's cycle the core is in. The sub runs at half the
+     * core's rate, so it needs one more bit than the core's phase holds. */
+    uint8_t sub_half[2];
     uint32_t mix_rng;          /* pre-filter noise source, per voice     */
     double  mix_nz;            /* its one-pole colour state             */
 
@@ -224,6 +224,9 @@ typedef struct {
      * HP is the CS-80's 12 dB/oct SVF (unchanged). LP is the MOOG LADDER,
      * 4-pole, borrowed from charlesvestal/schwung-moog. */
     ds800_ladder_t lp;
+    ds800_ladder_coeff_t lpc;  /* coefficients for lpc_cut / lpc_res     */
+    double  lpc_cut;           /* -1 until first computed                */
+    double  lpc_res;
 
     /* --- aftertouch: this key's pressure, 0..1, and its smoothed value.
      * MIDI sends steps; the matrix must not hear them. */
@@ -337,6 +340,7 @@ typedef struct {
     /* --- state ------------------------------------------------------- */
     ds800_voice_t voice[DS800_VOICES];
     int      held[8];
+    float    held_vel[8];        /* each held key's own velocity        */
     int      held_count;
     uint32_t note_age;
     int      mono_note;          /* last note in MONO, -1 when none     */
@@ -350,6 +354,8 @@ int   ds800_build_tables(ds800_t *s, double sample_rate, double base_hz);
 void  ds800_render(ds800_t *s, float *out_l, float *out_r, int frames);
 void  ds800_note_on(ds800_t *s, int note, float vel);
 void  ds800_note_off(ds800_t *s, int note);
+void  ds800_all_notes_off(ds800_t *s);   /* release everything        */
+void  ds800_all_sound_off(ds800_t *s);   /* silence everything at once */
 void  ds800_set_pressure(ds800_t *s, float pressure);
 void  ds800_set_note_pressure(ds800_t *s, int note, float pressure);
 

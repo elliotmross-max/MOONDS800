@@ -26,12 +26,15 @@
 #include "moons800_all_meta.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>   /* snprintf, for the matrix key names */
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
+
+#define DS800_LN_1000 6.90775527898213705205
 
 /* ---------------------------------------------------------------------------
  * Tables
@@ -133,6 +136,10 @@ static double wave_sample(uint8_t shape, double phase, double pw)
         double d = 0.50 + pw;
         if (d < 0.02) d = 0.02;
         if (d > 0.98) d = 0.98;
+        /* Zero mean, and neither level past 1. Past 50% duty it is the HIGH
+         * level that shrinks: holding it at 1 pushed the low one to -3 at the
+         * top of the knob, three times the peak and clipping on chords. */
+        if (d > 0.50) return (phase < d) ? (1.0 - d) / d : -1.0;
         double lo = -d / (1.0 - d);
         return (phase < d) ? 1.0 : lo;
     }
@@ -231,6 +238,15 @@ static double rate_from_knob(double t, const double *table, int n)
 static void ladder_coeff(double cutoff01, double resonance01, double sr,
                          ds800_ladder_coeff_t *c);
 
+/* The S&H noise filter's position for a colour: 0 = low ... 1 = white. ONE
+ * mapping: there used to be two, running in opposite directions, so the colour
+ * flipped whenever a filter or envelope knob was turned. */
+static double noise_position(uint8_t colour)
+{
+    return colour == DS800_NOISE_WHITE ? 1.0
+         : colour == DS800_NOISE_PINK  ? 0.5 : 0.0;
+}
+
 static void refresh_coeffs(ds800_t *s)
 {
     const double sr = s->sample_rate;
@@ -256,16 +272,9 @@ static void refresh_coeffs(ds800_t *s)
     /* ONE FILTER: the Moog ladder. Nothing to branch on. */
     ladder_coeff(s->filter_cutoff, s->filter_resonance, sr, &s->lpco);
 
-    /* noise_colour -> the S&H noise spectrum, 0..1:
-     *   0 = Low   (heavily lowpassed, a slow random wobble)
-     *   1 = White (flat, full-band hiss)
-     * Pink sits at 0.5 between them. */
-    {
-        double pos = (s->noise_colour == 0) ? 0.0
-                   : (s->noise_colour == 1) ? 0.5 : 1.0;
-        for (int i = 0; i < DS800_VOICES; i++)
-            ds800_sh_set_noise_colour(&s->voice[i].sh, s->sample_rate, pos);
-    }
+    for (int i = 0; i < DS800_VOICES; i++)
+        ds800_sh_set_noise_colour(&s->voice[i].sh, s->sample_rate,
+                                  noise_position(s->noise_colour));
 }
 
 /* Recompute one voice's precomputed values from the current parameters.
@@ -344,7 +353,6 @@ int ds800_build_tables(ds800_t *s, double sample_rate, double base_hz)
     for (int i = 0; i < DS800_VOICES; i++) {
         ds800_voice_t *v = &s->voice[i];
         v->note        = -1;
-        v->stolen_from = -1;
         v->mix_rng     = 0x9E3779B9u ^ (uint32_t)(i * 2654435761u + 1u);
         v->mix_nz      = 0.0;
         v->phase[0]  = 0.0;
@@ -357,6 +365,9 @@ int ds800_build_tables(ds800_t *s, double sample_rate, double base_hz)
         v->env_filt.stage = DS800_ENV_IDLE;
         v->env_amp.level  = 0.0;
         v->env_filt.level = 0.0;
+        v->env_amp.peak   = 1.0;
+        v->env_filt.peak  = 1.0;
+        v->lpc_cut        = -1.0;
         refresh_voice(v, s);
     }
 
@@ -394,12 +405,19 @@ int ds800_build_tables(ds800_t *s, double sample_rate, double base_hz)
     return 0;
 }
 
+/* Close enough to the sustain level to call it arrived (-100 dB). Without it an
+ * exponential decay to 0 never lands, and ends up in denormals. */
+#define DS800_ENV_SETTLED 1e-5
+/* How fast a held note follows the sustain knob: a few milliseconds, so the
+ * knob feels immediate and does not click. */
+#define DS800_SUSTAIN_GLIDE 0.005
+
 /* ---------------------------------------------------------------------------
  * Envelope -- the ADSR state machine, one sample at a time.
  *
  *   IDLE    -> ATTACK   when the gate goes high
- *   ATTACK  -> DECAY    at level > 0.999
- *   DECAY   -> SUSTAIN  at level <= sustain
+ *   ATTACK  -> DECAY    at level > 0.9995 of the peak
+ *   DECAY   -> SUSTAIN  at level within 1e-5 of sustain
  *   SUSTAIN -> RELEASE  when the gate goes low
  *   RELEASE -> IDLE     at level < 0.0005
  * ------------------------------------------------------------------------ */
@@ -426,17 +444,29 @@ static double env_step(ds800_env_t *e, const ds800_coeff_t *c, bool gate)
         break;
 
     case DS800_ENV_ATTACK:
-        e->level += c->att * (1.0 - e->level);
-        if (e->level > DS800_ENV_ARRIVE) { e->level = 1.0; e->stage = DS800_ENV_DECAY; }
+        e->level += c->att * (e->peak - e->level);
+        if (e->level >= e->peak * DS800_ENV_ARRIVE) {
+            /* A voice taken over from a louder note is already above the new
+             * peak: let DECAY carry it down rather than jumping. */
+            if (e->level < e->peak) e->level = e->peak;
+            e->stage = DS800_ENV_DECAY;
+        }
         break;
 
     case DS800_ENV_DECAY:
         e->level -= c->dec * (e->level - e->sustain);
-        if (e->level <= e->sustain) { e->level = e->sustain; e->stage = DS800_ENV_SUSTAIN; }
+        if (e->level - e->sustain < DS800_ENV_SETTLED &&
+            e->sustain - e->level < DS800_ENV_SETTLED) {
+            e->level = e->sustain;
+            e->stage = DS800_ENV_SUSTAIN;
+        }
         break;
 
-    case DS800_ENV_SUSTAIN:
-        break;                      /* the gate is handled above */
+    case DS800_ENV_SUSTAIN:         /* the gate is handled above */
+        e->level += DS800_SUSTAIN_GLIDE * (e->sustain - e->level);
+        if (e->level - e->sustain < DS800_ENV_SETTLED &&
+            e->sustain - e->level < DS800_ENV_SETTLED) e->level = e->sustain;
+        break;
 
     case DS800_ENV_RELEASE:
         e->level -= c->rel * e->level;
@@ -457,14 +487,9 @@ static double env_step(ds800_env_t *e, const ds800_coeff_t *c, bool gate)
 static void voice_set_note(ds800_voice_t *v, const ds800_t *s,
                            int note, float vel, uint32_t age)
 {
-    /* If this voice is being TAKEN from a note that is still held, remember
-     * which note that was. The old note's note_off must still find this voice,
-     * or the voice is orphaned: it keeps `releasing` false, its envelope never
-     * reaches IDLE, and it is never retired. (DSM's comment on the same point:
-     * "note is deliberately NOT cleared: the voice still needs to know which
-     * note it is finishing.") */
-    v->stolen_from = (v->active && !v->releasing && v->note != note)
-                     ? v->note : -1;
+    /* A voice taken from another note now belongs to the new one only: that
+     * note's release must not touch it. */
+    const bool silent = !v->active;
 
     v->note      = note;
     v->freq      = note_to_hz(s->base_note, note);
@@ -477,14 +502,24 @@ static void voice_set_note(ds800_voice_t *v, const ds800_t *s,
     v->pressure        = 0.0;
     v->pressure_smooth = 0.0;
 
-    /* A new note is a new onset, not a continuation of the last one. */
-    v->phase[0] = 0.0;
-    v->phase[1] = 0.0;
+    /* Start the cycle from the top only if the voice is silent. Resetting a
+     * sounding oscillator is a step in the waveform, heard as a click. */
+    if (silent) {
+        for (int o = 0; o < 2; o++) { v->phase[o] = 0.0; v->sub_half[o] = 0; }
+    }
+
+    if (s->lfo_sync) {
+        ds800_lfo_reset(&v->lfo1);
+        ds800_lfo_reset(&v->lfo2);
+    }
 
     /* Velocity scales the envelope depth, not the raw level, so the filter
-     * contour follows the same gesture. */
+     * contour follows the same gesture. Depth is the whole envelope: the
+     * attack peak as well as the sustain. */
     double depth = 1.0 - (double)s->vel_env * (1.0 - (double)vel);
 
+    v->env_amp.peak     = depth;
+    v->env_filt.peak    = depth;
     v->env_amp.sustain  = (double)s->env_sustain  * depth;
     v->env_filt.sustain = (double)s->fenv_sustain * depth;
 
@@ -494,29 +529,35 @@ static void voice_set_note(ds800_voice_t *v, const ds800_t *s,
     refresh_voice(v, s);
 }
 
-static void held_push(ds800_t *s, int note)
-{
-    for (int i = 0; i < s->held_count; i++)
-        if (s->held[i] == note) return;
-    if (s->held_count < 8) s->held[s->held_count++] = note;
-}
-
 static void held_remove(ds800_t *s, int note)
 {
     for (int i = 0; i < s->held_count; i++) {
         if (s->held[i] == note) {
-            for (int k = i; k < s->held_count - 1; k++) s->held[k] = s->held[k + 1];
+            for (int k = i; k < s->held_count - 1; k++) {
+                s->held[k]     = s->held[k + 1];
+                s->held_vel[k] = s->held_vel[k + 1];
+            }
             s->held_count--;
             return;
         }
     }
 }
 
+/* Most recent last. A full list drops its oldest key, not the new one. */
+static void held_push(ds800_t *s, int note, float vel)
+{
+    held_remove(s, note);
+    if (s->held_count == 8) held_remove(s, s->held[0]);
+    s->held[s->held_count]     = note;
+    s->held_vel[s->held_count] = vel;
+    s->held_count++;
+}
+
 void ds800_note_on(ds800_t *s, int note, float vel)
 {
     if (!s) return;
 
-    held_push(s, note);
+    held_push(s, note, vel);
 
     if (s->play_mode == DS800_MONO) {
         /* True 2600 behaviour: one voice, always stolen. */
@@ -525,16 +566,18 @@ void ds800_note_on(ds800_t *s, int note, float vel)
         return;
     }
 
-    /* POLY: first free slot, then steal the oldest. */
+    /* POLY: a free voice, else the oldest one already releasing, else the
+     * oldest held one. */
     int idx = -1;
     for (int i = 0; i < DS800_VOICES; i++) {
         if (!s->voice[i].active) { idx = i; break; }
     }
-    if (idx < 0) {
+    for (int pass = 0; pass < 2 && idx < 0; pass++) {
         uint32_t oldest = 0xFFFFFFFFu;
-        idx = 0;
         for (int i = 0; i < DS800_VOICES; i++) {
-            if (s->voice[i].age < oldest) { oldest = s->voice[i].age; idx = i; }
+            const ds800_voice_t *v = &s->voice[i];
+            if (pass == 0 && !v->releasing) continue;
+            if (v->age < oldest) { oldest = v->age; idx = i; }
         }
     }
     voice_set_note(&s->voice[idx], s, note, vel, ++s->note_age);
@@ -553,24 +596,53 @@ void ds800_note_off(ds800_t *s, int note)
         ds800_voice_t *v = &s->voice[i];
         if (!v->active) continue;
 
-        /* Match the note the voice is playing, OR the note it was playing
-         * before it was stolen. The second case is what stops a stolen voice
-         * from being orphaned. No `!releasing` guard: DSM does not have one,
-         * and re-flagging an already-releasing voice is harmless. */
-        if (v->note == note || v->stolen_from == note) {
-            v->releasing = true;
-            if (v->stolen_from == note) v->stolen_from = -1;
-        }
+        /* Re-flagging an already-releasing voice is harmless. */
+        if (v->note == note) v->releasing = true;
     }
 
     if (s->play_mode == DS800_MONO && s->mono_note == note) {
         /* Fall back to the most recently played note still held. */
         if (s->held_count > 0) {
             s->mono_note = s->held[s->held_count - 1];
-            voice_set_note(&s->voice[0], s, s->mono_note, 1.0f, ++s->note_age);
+            voice_set_note(&s->voice[0], s, s->mono_note,
+                           s->held_vel[s->held_count - 1], ++s->note_age);
         } else {
             s->mono_note = -1;
         }
+    }
+}
+
+void ds800_all_notes_off(ds800_t *s)
+{
+    if (!s) return;
+    s->held_count = 0;
+    s->mono_note  = -1;
+    s->pressure   = 0.0f;
+    for (int i = 0; i < DS800_VOICES; i++) {
+        s->voice[i].releasing = s->voice[i].active;
+        s->voice[i].pressure  = 0.0;
+    }
+}
+
+static void voice_retire(ds800_voice_t *v)
+{
+    v->active    = false;
+    v->releasing = false;
+    v->note      = -1;
+    v->lp.b0 = v->lp.b1 = v->lp.b2 = v->lp.b3 = v->lp.b4 = 0.0;
+}
+
+void ds800_all_sound_off(ds800_t *s)
+{
+    if (!s) return;
+    ds800_all_notes_off(s);
+    for (int i = 0; i < DS800_VOICES; i++) {
+        ds800_voice_t *v = &s->voice[i];
+        voice_retire(v);
+        v->env_amp.stage  = v->env_filt.stage = DS800_ENV_IDLE;
+        v->env_amp.level  = v->env_filt.level = 0.0;
+        v->pressure_smooth = 0.0;
+        v->mix_nz = 0.0;
     }
 }
 
@@ -643,8 +715,9 @@ static void ladder_coeff(double cutoff01, double resonance01, double sr,
     if (cutoff01 < 0.0) cutoff01 = 0.0;
     if (cutoff01 > 1.0) cutoff01 = 1.0;
 
-    /* their mapping, exactly: 20 Hz at 0, 20 kHz at 1 */
-    double cutoff_hz = 20.0 * pow(1000.0, cutoff01);
+    /* their mapping, exactly: 20 Hz at 0, 20 kHz at 1. exp() rather than
+     * pow(1000, x): the same curve, and markedly cheaper per sample. */
+    double cutoff_hz = 20.0 * exp(cutoff01 * DS800_LN_1000);
 
     double fc = cutoff_hz / sr;
     if (fc > 0.49) fc = 0.49;
@@ -721,6 +794,27 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
      * the manual's full range and enough to go from inaudible to wide open. */
     const double ktrack = (double)s->key_track;
 
+    /* Sustain is live: turning the knob moves notes that are already held.
+     * The matrix is compiled here too: parameters cannot change mid-block. */
+    ds800_mod_slot_t route[DS800_VOICES][DS800_MOD_SLOTS];
+    int      routes[DS800_VOICES];
+    unsigned sources = 0;                   /* bit per source in use */
+    for (int vi = 0; vi < DS800_VOICES; vi++) {
+        ds800_voice_t *v = &s->voice[vi];
+        v->env_amp.sustain  = (double)s->env_sustain  * v->env_amp.peak;
+        v->env_filt.sustain = (double)s->fenv_sustain * v->env_filt.peak;
+        routes[vi] = ds800_mod_compile(&v->mod, route[vi], &sources);
+    }
+    const bool use_lfo1 = sources & (1u << DS800_SRC_LFO1);
+    const bool use_lfo2 = (sources & (1u << DS800_SRC_LFO2)) ||
+                          s->sh_input == DS800_SH_IN_LFO2;
+    const bool use_osc2 = sources & (1u << DS800_SRC_OSC2);
+
+    /* one pole for the mixer noise, corner set by the colour */
+    const double nz_a = (s->noise_colour == DS800_NOISE_WHITE) ? 0.9
+                      : (s->noise_colour == DS800_NOISE_PINK)  ? 0.12
+                                                               : 0.02;
+
     for (int i = 0; i < frames; i++) {
         double mix = 0.0;
 
@@ -777,9 +871,11 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
              * LFO 2 depending on the panel switch. Every value then goes
              * into one struct, and the matrix resolves it -- the engine
              * never walks the slots itself. */
-            bool lfo1_wrap = false, lfo2_wrap = false;
-            double lfo1_v = ds800_lfo_tick(&v->lfo1, (ds800_lfo_shape_t)s->lfo1_shape, &lfo1_wrap);
-            double lfo2_v = ds800_lfo_tick(&v->lfo2, (ds800_lfo_shape_t)s->lfo2_shape, &lfo2_wrap);
+            double lfo1_v = 0.0, lfo2_v = 0.0;
+            if (use_lfo1) lfo1_v = ds800_lfo_tick(&v->lfo1, (ds800_lfo_shape_t)s->lfo1_shape, NULL);
+            else          ds800_lfo_advance(&v->lfo1, (ds800_lfo_shape_t)s->lfo1_shape);
+            if (use_lfo2) lfo2_v = ds800_lfo_tick(&v->lfo2, (ds800_lfo_shape_t)s->lfo2_shape, NULL);
+            else          ds800_lfo_advance(&v->lfo2, (ds800_lfo_shape_t)s->lfo2_shape);
 
             double sh_v = ds800_sh_tick(&v->sh, s->sh_clock_fired,
                                         (ds800_sh_input_t)s->sh_input, lfo2_v);
@@ -791,34 +887,40 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
             min.clock     = s->sh_clock_square;
             min.env_amp   = ev;
             min.env_filt  = ef;
-            min.osc2      = wave_sample(v->wave[1], v->phase[1], v->pw[1]);
+            min.osc2      = use_osc2 ? wave_sample(v->wave[1], v->phase[1], v->pw[1]) : 0.0;
             /* This key's pressure or the channel's, whichever is more. */
             double press  = v->pressure > (double)s->pressure ? v->pressure
                                                               : (double)s->pressure;
             v->pressure_smooth += s->pressure_coeff * (press - v->pressure_smooth);
+            if (press == 0.0 && v->pressure_smooth < 1e-6) v->pressure_smooth = 0.0;
             min.pressure  = v->pressure_smooth;
             min.keytrack  = ((double)v->note - 60.0) / 36.0;
 
             /* Every input is set by here: the matrix may read any of them. */
-            double pitch_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_PITCH);
-            double pitch_mul = 1.0 + pitch_mod * 0.25;
+            double mod[DS800_DST_COUNT] = { 0.0 };
+            ds800_mod_run(route[vi], routes[vi], &min, mod);
+
+            double pitch_mul = 1.0 + mod[DS800_DST_PITCH] * 0.25;
             if (pitch_mul < 0.01) pitch_mul = 0.01;
 
             /* Pulse-width modulation. Read once; the oscillator loop applies
              * it to the pulse shapes only, and wave_sample ignores it for the
              * other two waveforms. */
-            double pw_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_PULSEWIDTH);
+            double pw_mod = mod[DS800_DST_PULSEWIDTH];
 
             /* The Easel destinations. Read here with the others, because they
              * are CONSTANT for the whole sample across both oscillators --
              * except Fold and Symmetry, which are per oscillator and applied
              * inside the loop below. */
-            double fold_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_FOLD);
+            double fold_mod = mod[DS800_DST_FOLD];
 
             for (int o = 0; o < 2; o++) {
                 v->inc[o] = v->freq * v->oct_ratio[o] * pitch_mul / s->sample_rate;
+                /* The top keys two octaves up pass the sample rate, and one
+                 * wrap per sample could not keep the phase inside 0..1. */
+                if (v->inc[o] > 0.49) v->inc[o] = 0.49;
                 v->phase[o] += v->inc[o];
-                if (v->phase[o] >= 1.0) v->phase[o] -= 1.0;
+                if (v->phase[o] >= 1.0) { v->phase[o] -= 1.0; v->sub_half[o] ^= 1u; }
 
                 /* core + the CS-80 sub (one octave down, half rate, so it stays
                  * phase-locked to the core for free) */
@@ -832,8 +934,7 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
                 double osc = v->lvl[o][0] * wave_sample(v->wave[o], v->phase[o], pw);
 
                 if (v->lvl[o][1] > 0.0) {
-                    double psub = v->phase[o] * 0.5;
-                    if (psub >= 1.0) psub -= 1.0;
+                    double psub = (v->phase[o] + (double)v->sub_half[o]) * 0.5;
                     osc += v->lvl[o][1] * wave_sample(v->wave[o], psub, pw);
                 }
 
@@ -876,10 +977,6 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
                 *rs ^= *rs << 13; *rs ^= *rs >> 17; *rs ^= *rs << 5;
                 double n = ((double)(*rs >> 8) / 8388607.5) - 1.0;
 
-                /* one pole, corner set by the colour: Low / Pink / White */
-                double nz_a = (s->noise_colour == DS800_NOISE_WHITE) ? 0.9
-                            : (s->noise_colour == DS800_NOISE_PINK)  ? 0.12
-                                                                     : 0.02;
                 v->mix_nz += nz_a * (n - v->mix_nz);
                 acc += v->mix_nz * (double)s->noise_lvl;
             }
@@ -917,39 +1014,35 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
              * makes it usable on its own. sh_amt is that path. */
             cut += (double)s->sh_amt * sh_v * 0.5;
 
-            cut += ds800_mod_sum(&v->mod, &min, DS800_DST_CUTOFF_LP) * 0.5;
-            cut += ds800_mod_sum(&v->mod, &min, DS800_DST_CUTOFF_HP) * 0.5;
+            cut += mod[DS800_DST_CUTOFF_LP] * 0.5;
+            cut += mod[DS800_DST_CUTOFF_HP] * 0.5;
 
             if (cut < 0.0) cut = 0.0;
             if (cut > 1.0) cut = 1.0;
 
-            double res_mod = ds800_mod_sum(&v->mod, &min, DS800_DST_RESONANCE);
-            double res = (double)s->filter_resonance + res_mod;
+            double res = (double)s->filter_resonance + mod[DS800_DST_RESONANCE];
             if (res < 0.0) res = 0.0;
             if (res > 1.0) res = 1.0;
 
             /* THE MOOG LADDER, 24 dB/oct, resonance on its own feedback path
-             * so it rings the way a 2600 does. Coefficients recomputed for
-             * this sample's cutoff because the contour moves it. */
-            ds800_ladder_coeff_t lk;
-            ladder_coeff(cut, res, s->sample_rate, &lk);
-            double filtered = ladder_step(&v->lp, acc, &lk);
+             * so it rings the way a 2600 does. Coefficients follow this
+             * sample's cutoff and resonance, and are only recomputed when one
+             * of them moves. */
+            if (cut != v->lpc_cut || res != v->lpc_res) {
+                ladder_coeff(cut, res, s->sample_rate, &v->lpc);
+                v->lpc_cut = cut;
+                v->lpc_res = res;
+            }
+            double filtered = ladder_step(&v->lp, acc, &v->lpc);
 
             /* VCA modulation scales the voice's output */
-            double vca_mod = 1.0 + ds800_mod_sum(&v->mod, &min, DS800_DST_VCA);
+            double vca_mod = 1.0 + mod[DS800_DST_VCA];
             if (vca_mod < 0.0) vca_mod = 0.0;
 
             mix += filtered * ev * vca_mod;
 
             /* --- retire: only when the envelope is fully idle -------- */
-            if (v->env_amp.stage == DS800_ENV_IDLE) {
-                v->active      = false;
-                v->releasing   = false;
-                v->note        = -1;
-                v->stolen_from = -1;
-                /* the ladder's own state is cleared with the rest below */
-                v->lp.b0 = v->lp.b1 = v->lp.b2 = v->lp.b3 = v->lp.b4 = 0.0;
-            }
+            if (v->env_amp.stage == DS800_ENV_IDLE) voice_retire(v);
         }
 
         double out = mix * (double)s->volume;
@@ -982,7 +1075,10 @@ void ds800_render(ds800_t *s, float *out_l, float *out_r, int frames)
 
 int ds800_set_param(ds800_t *s, const char *key, float value)
 {
-    if (!s || !key) return -1;
+    /* A NaN or infinity would sit in a filter state and silence the voice for
+     * good, and a huge number overflows the int cast below. */
+    if (!s || !key || !isfinite(value)) return -1;
+    value = (float)clampf(value, -1e6f, 1e6f);
 
     /* --- oscillators ------------------------------------------------- */
     if (!strcmp(key, "oct1"))   { s->oct_sel[0] = (uint8_t)clampi((int)value, 0, DS800_OCT_COUNT - 1); mark_all_dirty(s); return 0; }
@@ -1057,10 +1153,9 @@ int ds800_set_param(ds800_t *s, const char *key, float value)
     }
     if (!strcmp(key, "noise_colour")) {
         s->noise_colour = (uint8_t)clampi((int)value, 0, DS800_NOISE_COLOUR_COUNT - 1);
-        double pos = (s->noise_colour == DS800_NOISE_WHITE) ? 1.0
-                   : (s->noise_colour == DS800_NOISE_PINK)  ? 0.5 : 0.0;
         for (int i = 0; i < DS800_VOICES; i++)
-            ds800_sh_set_noise_colour(&s->voice[i].sh, s->sample_rate, pos);
+            ds800_sh_set_noise_colour(&s->voice[i].sh, s->sample_rate,
+                                      noise_position(s->noise_colour));
         return 0;
     }
 

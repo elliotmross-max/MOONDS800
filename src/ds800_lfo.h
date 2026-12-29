@@ -86,6 +86,10 @@ void   ds800_lfo_reset(ds800_lfo_t *l);
  * is what clocks sample & hold. */
 double ds800_lfo_tick(ds800_lfo_t *l, ds800_lfo_shape_t shape, bool *wrapped);
 
+/* Move on one sample without working out the value, for when nothing reads
+ * it. The state changes exactly as ds800_lfo_tick would change it. */
+void   ds800_lfo_advance(ds800_lfo_t *l, ds800_lfo_shape_t shape);
+
 /* The shape as a pure function of phase, for testing and for the S&H path.
  * `l` is only needed by RANDOM, which has state. */
 double ds800_lfo_shape_at(ds800_lfo_t *l, ds800_lfo_shape_t shape, double phase);
