@@ -91,6 +91,23 @@ Reboot the Move, then add MOON DS800 to a Signal Chain slot.
 A page holds at most eight knobs. That is the host grid, not a limitation of
 the instrument.
 
+## Browser panel
+
+The module ships its own page for Schwung Manager's **Remote UI**: open
+`http://move.local:7700`, choose Remote UI, then the slot that holds MOON DS800.
+
+It is laid out like an Elektron box: a screen, eight encoders (A to H) and
+page keys. Press the active page key again to step through its sub-pages.
+
+- Drag an encoder up or down; hold Shift for fine steps.
+- Double-click to return to the default.
+- Tap a choice to see its options; a two-way choice just flips.
+- With an encoder focused: arrows, Page Up / Down, Home, End, Delete and the
+  mouse wheel.
+
+`remote-ui-schema.json` holds the pages and a copy of the parameter list.
+`scripts/test.sh` fails if that copy no longer matches the module.
+
 ## Parameters — 60
 
 Every control is reachable: each has a page to live on and a setter the host can
@@ -111,6 +128,8 @@ src/moons800_meta.h             chain_params and ui_hierarchy
 src/moons800_all_meta.h         the merged pages; must stay identical in content
 src/schwung_moons800.c          the plugin wrapper
 tests/test_engine.c             the tests (parameters, voices, sound)
+tests/check_remote_ui.py        fails when the panel and the module disagree
+web_ui.html, remote-ui.*        the browser panel
 module.json                     the manifest
 scripts/{build,install,test}.sh build, deploy, verify
 vendor/schwung/plugin_api_v1.h  Schwung's header, vendored
@@ -120,7 +139,7 @@ docs/index.html                 the catalogue page
 
 ## Build and test
 
-Needs only a C compiler for the tests; no Schwung checkout, no device:
+Needs a C compiler and Python 3 for the tests; no Schwung checkout, no device:
 
 ```bash
 bash scripts/test.sh

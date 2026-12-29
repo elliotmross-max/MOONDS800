@@ -1,6 +1,6 @@
 # MOON DS800 — Remote UI implementation plan
 
-**Status:** Research/contract gate; no Remote UI code implemented yet.  
+**Status:** The panel is built (`web_ui.html`); see the README. This plan predates it, and the engine has no ring modulator, symmetry or panning.  
 **Repository:** https://github.com/elliotmross-max/MOONDS800  
 **Instrument:** MOON DS800, four-voice analogue polysynth for Ableton Move / Schwung.
 
